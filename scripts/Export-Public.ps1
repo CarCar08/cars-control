@@ -30,6 +30,12 @@ $private = @('AGENTS.md', 'CLAUDE.md', 'docs/my-setup.md', 'docs/dev/STATUS.md',
 $privateFolders = @('macos/')
 $private += @('scripts/mac.sh', '.github/workflows/macos.yml')
 
+# The Desk controls companion (CarsDesk) stays private until its own release: its projects, tests and guide are left out, and
+# the lines that mention it in shared files are dropped from the copies (see Strip-Desk below). The installer never ships it.
+$privateFolders += @('src/CarsControl.DeskControls/', 'src/CarsControl.Core/DeskControls/')
+$private += @('docs/user-guide/desk-controls.md', 'tests/CarsControl.Tests/DeskControlsTests.cs', 'tests/CarsControl.Tests/DeskControlsUiTests.cs')
+$deskLine = '(?i)naudio|carsdesk|deskcontrols|desk controls|113F09A1-E2B0-48B6-ADB3-768FE0FCA26D'
+
 $files = @(git -C $root ls-files) | Where-Object { $f = $_; $f -and $private -notcontains $f -and -not ($privateFolders | Where-Object { $f.StartsWith($_) }) }
 if ($files.Count -lt 50) { throw "Only $($files.Count) tracked files found; is $root the repository?" }
 
@@ -83,4 +89,23 @@ foreach ($f in $files) {
     New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
     Copy-Item -LiteralPath (Join-Path $root $f) -Destination $target
 }
+
+# Strip-Desk: shared files keep everything except the lines about the private companion (a solution entry's EndProject too).
+foreach ($f in @('CarsControl.sln', 'THIRD-PARTY-NOTICES.md', 'docs/security.md', 'src/CarsControl.Core/CarsControl.Core.csproj', 'tests/CarsControl.Tests/CarsControl.Tests.csproj')) {
+    $target = Join-Path $dest $f
+    if (-not (Test-Path -LiteralPath $target)) { continue }
+    $raw = [IO.File]::ReadAllText($target)
+    $nl = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $out = [System.Collections.Generic.List[string]]::new()
+    $skipEndProject = $false
+    foreach ($line in $raw -split '\r?\n') {
+        if ($skipEndProject -and $line -eq 'EndProject') { $skipEndProject = $false; continue }
+        if ($line -match $deskLine) { $skipEndProject = $line.StartsWith('Project('); continue }
+        $out.Add($line)
+    }
+    [IO.File]::WriteAllText($target, ($out -join $nl), [Text.UTF8Encoding]::new($false))
+}
+$leaks = Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.Name -ne 'Export-Public.ps1' -and $_.Extension -match '^\.(cs|xaml|md|csproj|sln|props|json|yml|yaml|txt|ps1)$' } |
+    Select-String -Pattern $deskLine -List
+if ($leaks) { $leaks | ForEach-Object { Write-Host "$($_.Path):$($_.LineNumber)" }; throw 'Desk controls text is still in the export; fix the strip list.' }
 Write-Host "Exported $($files.Count) files to $dest (left out: $($private -join ', '))."

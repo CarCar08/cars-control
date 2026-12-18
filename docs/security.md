@@ -1,4 +1,4 @@
-﻿# How C.A.R.S. Control keeps your PC safe
+# How C.A.R.S. Control keeps your PC safe
 
 C.A.R.S. Control can update, uninstall, clean and (a little) configure Windows, so it matters *how* it gets the rights to do that. This page is the full account: the design, every operation the administrator helper accepts and what each one checks, everything the app connects to, and what it stores where. Report a problem with any of it through the private route in [SECURITY.md](../SECURITY.md).
 
@@ -238,6 +238,7 @@ Proton Drive, OneDrive and similar are **not** contacted by C.A.R.S.: it reads a
 Optional tools C.A.R.S. uses if **you** install them (it ships none of them): [WizTree](https://diskanalyzer.com/) (fast scans), **WinDbg** (installed from winget on request, for crash analysis), **PawnIO** (the sensor driver, installed on request from its own release; see [its project](https://github.com/namazso/PawnIO) for its licence), and the `gh`, `tailscale`, `winget`, `pip` and `npm` command-line tools.
 
 ## 11. Honest limits
+
 
 * **Once you approve the helper, anything running as *you* on this PC can ask it to do the operations above.** The pipe is yours and the helper can't tell your own app from a program that has been injected into it or runs as you. That is why the list is short, typed and validated, why each operation is bounded (a folder name from a fixed list, an update GUID, a catalog id) and why the helper closes when idle. It does not make a compromised user account harmless; no allow-list can. It does mean such a program gains *only* these operations, not a shell.
 * **Unsigned binaries.** Until a code-signing certificate is in place, you can only trust a download by its checksum or by building it yourself.

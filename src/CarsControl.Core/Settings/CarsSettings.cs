@@ -20,6 +20,10 @@ public sealed class CarsSettings
     /// <summary>Apps that can't be ticked for uninstall ("name starts with"). Null = <see cref="Defaults.ProtectedApps"/>.</summary>
     public List<string>? ProtectedApps { get; set; }
 
+    /// <summary>winget ids you chose to leave to the app's own updater (offered after winget "succeeds" twice without
+    /// changing the version). They're shown as "Updates itself" and never run through winget.</summary>
+    public List<string> SelfUpdatingApps { get; set; } = [];
+
     public ProfileSettings Profile { get; set; } = new();
 
     public MaintenanceSettings Maintenance { get; set; } = new();
@@ -49,7 +53,20 @@ public sealed class AppearanceSettings
 
     /// <summary>#RRGGBB, used when <see cref="Accent"/> is Custom.</summary>
     public string CustomAccent { get; set; } = Defaults.CarsTeal;
+
+    /// <summary>Makes everything inside C.A.R.S.' windows bigger (text, icons and controls together), without changing Windows' scaling.</summary>
+    public TextSizeChoice TextSize { get; set; } = TextSizeChoice.Normal;
+
+    public static double Scale(TextSizeChoice c) => c switch
+    {
+        TextSizeChoice.Large => 1.25,
+        TextSizeChoice.Larger => 1.5,
+        _ => 1.0,
+    };
 }
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum TextSizeChoice { Normal, Large, Larger }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ThemeChoice { Dark, Light, System }

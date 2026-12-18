@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.3 — clearer update results and a text size setting (2026-12-18)
+
+**Fixes**
+- Refresh showed "The installer failed with exit code 0" when winget reported a hex error code (ChatGPT, 0x80073D28). Codes
+  are now read whole and explained, and a Microsoft Store app that needs admin rights offers **Update in Microsoft Store**.
+- Apps whose winget package is only a small launcher installer (Logitech G HUB, Roblox) are now listed as updating themselves
+  instead of "failing" every time. Apps that came from the Microsoft Store are left to the Store.
+- History records each update's real start and finish time (every update used to show as taking one second).
+- Names with a hidden trailing character in the registry ("Roblox Player for car ") are cleaned up.
+- The **Open History** button no longer covers the banner's close button.
+- At a large Text size, the **None** button on Refresh no longer sits on top of **Update selected**.
+
+**Improvements**
+- When an update finishes within a minute without changing the version twice in a row, the row offers **Let it update
+  itself** (undo under Ignored). Every failed row offers **Skip this version**.
+- The banner after a run counts what **failed** apart from what **didn't change**.
+- New **Settings › Appearance › Text size**: Normal, Large (125%) or Larger (150%).
+
 ## 1.1.2 — removing built-in apps no longer hangs (2026-10-19)
 
 **Fixes**

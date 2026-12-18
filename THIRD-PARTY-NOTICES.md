@@ -1,4 +1,4 @@
-﻿# Third-party notices
+# Third-party notices
 
 C.A.R.S. Control is licensed under the [MIT License](LICENSE). It includes, unmodified, the components below, each under its own
 licence. This file ships with every installed copy (`C:\Program Files\CarsControl\THIRD-PARTY-NOTICES.md`, also reachable from

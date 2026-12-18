@@ -28,6 +28,10 @@ Each row shows the app (with its icon), the old and new version and a **What's n
 * **Stop after this one** finishes the current update and leaves the rest.
 * "Done means gone": a finished update leaves the list (it's in [History](history.md)) and returns only if a later check finds a newer one. And it's **verified**: the version must have changed and the app still be there.
 * Failures are explained in plain English ("the installer is in use: close the app and try again") with the raw output one click away.
+  Every failed row offers **Skip this version**. When Windows wants admin rights for a Microsoft Store app, the row offers
+  **Update in Microsoft Store** instead.
+* After a run, the banner counts what **failed** apart from what **didn't change** (the installer said it worked, but the
+  version is the same).
 
 ### When an update "succeeds" but nothing changed
 
@@ -35,6 +39,14 @@ Sometimes winget's catalog is simply wrong: its entry says version *1.142.0* but
 
 * **Skip this version**: hide it until winget's catalog offers a newer one.
 * For apps that update themselves (VS Code, Chrome, Edge, Firefox, Brave, Discord, Slack, Spotify, Zoom, Notion, Cursor, Obsidian), how to use **the app's own updater** instead.
+
+Some winget packages are only a small launcher installer (Logitech G HUB and Roblox, for example): winget says it worked
+within seconds and the app is supposed to update itself later. Those two are listed as **Updates itself** from the start.
+For any other app, when an update finishes within a minute without changing the version **twice in a row**, the row offers
+**Let it update itself**: the app moves to "Updates itself", winget leaves it alone, and you can undo it any time with
+**Stop ignoring** in the Ignored list.
+
+Apps that came from the Microsoft Store are left to the Store, even when winget also knows them.
 
 Scheduled maintenance remembers a broken catalog version and doesn't retry it every week; it waits for a newer one.
 

@@ -100,6 +100,7 @@ public static class AppearanceService
 
     private static void Paint(FluentWindow w)
     {
+        ApplyTextSize(w);
         if (_current.Backdrop == BackdropChoice.Solid) w.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "ApplicationBackgroundBrush");
         else w.Background = Brushes.Transparent; // lets Mica show through
 
@@ -112,6 +113,27 @@ public static class AppearanceService
         // Do not let its Changed callback form a repaint/notification loop.
         if (DwmGetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, out var previous, sizeof(int)) != 0 || previous != dark)
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+    }
+
+    /// <summary>Settings › Appearance › Text size: everything below the title bar is scaled (the title bar stays as Windows
+    /// expects it, so snapping and its buttons keep working). Pages scroll, so nothing gets cut off.</summary>
+    private static void ApplyTextSize(FluentWindow w)
+    {
+        if (w.Content is not System.Windows.Controls.Panel root) return;
+        var scale = AppearanceSettings.Scale(_current.TextSize);
+        foreach (var child in root.Children.OfType<System.Windows.FrameworkElement>())
+        {
+            if (child is TitleBar) continue;
+            var current = child.LayoutTransform as ScaleTransform;
+            if (scale == 1.0)
+            {
+                if (current is not null) child.LayoutTransform = Transform.Identity;
+            }
+            else if (current is null || current.ScaleX != scale)
+            {
+                child.LayoutTransform = new ScaleTransform(scale, scale);
+            }
+        }
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]

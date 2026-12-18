@@ -9,6 +9,7 @@ Settings has a list of sections on the left and one section at a time on the rig
 ## Appearance
 
 * **Theme**: dark, light, or follow Windows.
+* **Text size**: Normal, Large (125%) or Larger (150%). Text, icons and buttons in every C.A.R.S. window grow together; other apps and Windows stay as they are.
 * **Background**: translucent (the wallpaper shows through, the Windows 11 *Mica* look) or solid.
 * **Accent color**: the C.A.R.S. teal, your Windows accent, or a custom color. Changes apply immediately.
 

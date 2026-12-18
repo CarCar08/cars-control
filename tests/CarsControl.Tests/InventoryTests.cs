@@ -75,6 +75,17 @@ public class ClassifierTests
         Assert.Equal(UpdateChannel.Game, ChannelClassifier.Classify(App("BeamNG.drive", location: @"D:\SteamLibrary\steamapps\common\BeamNG.drive", key: "Steam App 284160")));
 
     [Fact]
+    public void Launcher_installers_and_store_copies_avoid_winget() // G HUB, Roblox and ChatGPT, 2026-11-05
+    {
+        Assert.Equal(UpdateChannel.SelfUpdating, ChannelClassifier.Classify(App("Logitech G HUB", "Logitech.GHUB")));
+        Assert.Equal(UpdateChannel.SelfUpdating, ChannelClassifier.Classify(App("Roblox Player for car", "Roblox.Roblox")));
+        var store = new AppEntry { Key = "msix", Name = "ChatGPT", WingetId = "OpenAI.ChatGPT", Source = AppSource.Msix, Channel = UpdateChannel.Store };
+        Assert.Equal(UpdateChannel.Store, ChannelClassifier.Classify(store));
+        var sideloaded = new AppEntry { Key = "msix2", Name = "Some App", WingetId = "Some.App", Source = AppSource.Msix, Channel = UpdateChannel.None };
+        Assert.Equal(UpdateChannel.Winget, ChannelClassifier.Classify(sideloaded));
+    }
+
+    [Fact]
     public void Correlated_apps_use_winget() =>
         Assert.Equal(UpdateChannel.Winget, ChannelClassifier.Classify(App("Google Chrome", "Google.Chrome")));
 

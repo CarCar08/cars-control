@@ -19,6 +19,19 @@ public sealed class InventoryStore
         set => _service.Protected = value;
     }
 
+    /// <summary>winget ids you leave to the app's own updater. Setting it re-sorts the current list right away.</summary>
+    public IReadOnlyCollection<string> SelfUpdating
+    {
+        get => _service.SelfUpdating;
+        set
+        {
+            _service.SelfUpdating = value;
+            if (Current is null) return;
+            foreach (var a in Current.Apps) a.Channel = Core.Inventory.ChannelClassifier.Classify(a, value);
+            Updated?.Invoke();
+        }
+    }
+
     public InventorySnapshot? Current { get; private set; }
     public bool IsLoading { get; private set; }
     public string? LastError { get; private set; }

@@ -40,6 +40,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private Choice<ThemeChoice>? _theme;
     [ObservableProperty] private Choice<BackdropChoice>? _backdrop;
+    public IReadOnlyList<Choice<TextSizeChoice>> TextSizeOptions { get; } = [new(TextSizeChoice.Normal, "Normal"), new(TextSizeChoice.Large, "Large (125%)"), new(TextSizeChoice.Larger, "Larger (150%)")];
+    [ObservableProperty] private Choice<TextSizeChoice>? _textSize;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCustomAccent))]
@@ -85,6 +87,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var a = _settings.Appearance;
         Theme = ThemeOptions.First(o => o.Value == a.Theme);
         Backdrop = BackdropOptions.First(o => o.Value == a.Backdrop);
+        TextSize = TextSizeOptions.First(o => o.Value == a.TextSize);
         Accent = AccentOptions.First(o => o.Value == a.Accent);
         CustomAccent = a.CustomAccent;
         var p = _settings.Profile;
@@ -114,6 +117,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnThemeChanged(Choice<ThemeChoice>? value) => SaveAppearance(a => a.Theme = value!.Value);
     partial void OnBackdropChanged(Choice<BackdropChoice>? value) => SaveAppearance(a => a.Backdrop = value!.Value);
+    partial void OnTextSizeChanged(Choice<TextSizeChoice>? value) => SaveAppearance(a => a.TextSize = value!.Value);
     partial void OnAccentChanged(Choice<AccentChoice>? value) => SaveAppearance(a => a.Accent = value!.Value);
 
     partial void OnCustomAccentChanged(string value)

@@ -126,6 +126,7 @@ public partial class App : Application
         BackgroundTasks.Run(Task.Run(() => RecommendationContext.HasBattery), "battery detection");
         var store = Services.GetRequiredService<InventoryStore>();
         store.Protected = new ProtectedApps(settings.ProtectedApps);
+        store.SelfUpdating = settings.SelfUpdatingApps;
         store.LoadCache(); // instant first paint from the last scan
         Core.Storage.CloudSync.HiddenForScreenshots = IsDemo;
         Extras.Init(store.Current?.Apps.Select(a => a.Name) ?? []);

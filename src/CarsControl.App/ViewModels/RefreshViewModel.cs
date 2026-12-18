@@ -25,8 +25,13 @@ public sealed partial class UpdateItemViewModel(UpdateCandidate candidate) : Obs
     public bool HasNote => !string.IsNullOrEmpty(Candidate.Note);
     public bool CanIgnore => !Candidate.IsCheckAction;
 
-    /// <summary>Set when this version can't succeed (winget's catalog is broken for it): the row offers Skip this version.</summary>
-    [ObservableProperty] private bool _offerSkip;
+    /// <summary>What the row offers after a failed run (Skip this version is offered on every failed row).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OfferStore), nameof(OfferSelfUpdate))]
+    private UpdateRemedy _remedy;
+
+    public bool OfferStore => Remedy == UpdateRemedy.MicrosoftStore;
+    public bool OfferSelfUpdate => Remedy == UpdateRemedy.LetItUpdateItself && Candidate.PackageId is not null;
 
     // ---- icon: the app's own for winget updates, a symbol for the other sources ----
     private System.Windows.Media.ImageSource? _icon;
@@ -74,7 +79,7 @@ public sealed partial class UpdateItemViewModel(UpdateCandidate candidate) : Obs
     [ObservableProperty] private bool _isSelected = candidate.SelectedByDefault;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsDone), nameof(IsFailed), nameof(IsSucceeded))]
+    [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsDone), nameof(IsFailed), nameof(IsSucceeded), nameof(OfferSkip))]
     private ItemState _state;
 
     [ObservableProperty] private string? _statusText;
@@ -84,6 +89,7 @@ public sealed partial class UpdateItemViewModel(UpdateCandidate candidate) : Obs
     public bool IsRunning => State == ItemState.Running;
     public bool IsDone => State is ItemState.Succeeded or ItemState.Failed or ItemState.Skipped;
     public bool IsFailed => State == ItemState.Failed;
+    public bool OfferSkip => IsFailed && CanIgnore && Candidate.AvailableVersion is not null;
     public bool IsSucceeded => State == ItemState.Succeeded;
     public List<string> Output { get; } = [];
 }
@@ -108,6 +114,7 @@ public sealed partial class RefreshViewModel : ObservableObject
     private readonly UpdateCenter _center;
     private readonly HelperClient _helper;
     private readonly UpdateRunner _runner;
+    private readonly AppSettings _settings;
     private readonly Dictionary<string, UpdateItemViewModel> _vms = new();
 
     public ObservableCollection<UpdateGroupViewModel> Groups { get; } = [];
@@ -147,9 +154,10 @@ public sealed partial class RefreshViewModel : ObservableObject
 
     public string IgnoredHeader => $"Ignored ({Ignored.Count})";
 
-    public RefreshViewModel(InventoryStore inventory, HelperClient helper, CarsDb db, UpdateCenter center, UpdateRunner runner)
+    public RefreshViewModel(InventoryStore inventory, HelperClient helper, CarsDb db, UpdateCenter center, UpdateRunner runner, AppSettings settings)
     {
         _inventory = inventory;
+        _settings = settings;
         _db = db;
         _center = center;
         _helper = helper;
@@ -190,7 +198,7 @@ public sealed partial class RefreshViewModel : ObservableObject
             vm.State = o.State;
             vm.StatusText = o.StatusText;
             vm.Warning = o.Warning;
-            vm.OfferSkip = o.Result.Mismatch is not null;
+            vm.Remedy = o.State == ItemState.Failed ? o.Result.Remedy : UpdateRemedy.None;
             vm.LastLine = null;
         };
         _runner.RunFinished += OnRunFinished;
@@ -200,6 +208,8 @@ public sealed partial class RefreshViewModel : ObservableObject
     }
 
     private static string Id(UpdateCandidate c) => $"{c.Key}@{c.AvailableVersion}";
+
+    private const string SelfUpdatingPrefix = "self-updating:";
 
     private UpdateItemViewModel Vm(UpdateCandidate c)
     {
@@ -248,6 +258,11 @@ public sealed partial class RefreshViewModel : ObservableObject
 
         Ignored.Clear();
         foreach (var i in _center.Ignored.OrderBy(i => i.Title)) Ignored.Add(i);
+        foreach (var id in _settings.SelfUpdatingApps.Order(StringComparer.OrdinalIgnoreCase))
+        {
+            var name = _inventory.Current?.Apps.FirstOrDefault(a => string.Equals(a.WingetId, id, StringComparison.OrdinalIgnoreCase))?.Name ?? id;
+            Ignored.Add(new IgnoredItem(SelfUpdatingPrefix + id, name, "Updates itself (your choice)"));
+        }
         UpdateSelection();
     }
 
@@ -328,6 +343,11 @@ public sealed partial class RefreshViewModel : ObservableObject
     private void OnRunFinished(UpdateRunSummary s)
     {
         var text = $"{s.Updated} updated" + (s.Ran > 0 ? $", {s.Ran} asked to check for their own updates" : "");
+        var problems = string.Join(", ", new[]
+        {
+            s.Failed > 0 ? $"{s.Failed} failed" : null,
+            s.Unchanged > 0 ? $"{s.Unchanged} didn't change" : null,
+        }.Where(x => x is not null));
         var from = s.Origin == "Refresh" ? "" : $"{s.Origin}: ";
         var waiting = s.Waiting.Count > 0 ? $" {s.Waiting.Count} need admin and wait for your approval (Home)." : "";
         if (s.Cancelled)
@@ -342,10 +362,10 @@ public sealed partial class RefreshViewModel : ObservableObject
         }
         else
         {
-            Banner = s.Failed == 0
+            Banner = problems.Length == 0
                 ? $"{from}{text}{(s.RestartNeeded ? " — restart to finish some of them" : "")}. Finished updates are in History.{waiting}"
-                : $"{from}{text}, {s.Failed} failed — they stay below with the reason. Everything is in History.{waiting}";
-            BannerKind = s.Failed == 0 ? NoticeKind.Success : NoticeKind.Warning;
+                : $"{from}{text}, {problems} — they stay below with the reason. Everything is in History.{waiting}";
+            BannerKind = problems.Length == 0 ? NoticeKind.Success : NoticeKind.Warning;
         }
         BannerLinksHistory = !s.DryRun;
 
@@ -414,6 +434,21 @@ public sealed partial class RefreshViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private static void OpenStoreUpdates() => Platform.OpenUri("ms-windows-store://downloadsandupdates");
+
+    /// <summary>Leaves the app to its own updater: it moves to "Updates itself" and winget never runs it again.
+    /// Undo from Ignored below the list.</summary>
+    [RelayCommand]
+    private void LetItUpdateItself(UpdateItemViewModel? item)
+    {
+        if (item?.Candidate.PackageId is not { } id) return;
+        var list = _settings.SelfUpdatingApps.Append(id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _settings.SelfUpdatingApps = list;
+        _vms.Remove(Id(item.Candidate));
+        _inventory.SelfUpdating = list;
+    }
+
+    [RelayCommand]
     private void IgnorePermanently(UpdateItemViewModel? item)
     {
         if (item is null || !item.CanIgnore) return;
@@ -425,6 +460,15 @@ public sealed partial class RefreshViewModel : ObservableObject
     private void StopIgnoring(IgnoredItem? item)
     {
         if (item is null) return;
+        if (item.Key.StartsWith(SelfUpdatingPrefix, StringComparison.Ordinal))
+        {
+            var id = item.Key[SelfUpdatingPrefix.Length..];
+            var list = _settings.SelfUpdatingApps.Where(x => !x.Equals(id, StringComparison.OrdinalIgnoreCase)).ToList();
+            _settings.SelfUpdatingApps = list;
+            _inventory.SelfUpdating = list;
+            _ = _inventory.RefreshAsync(); // winget's offer for it comes back with the next scan
+            return;
+        }
         _db.RemoveIgnore(item.Key);
         _center.IgnoreRulesChanged();
     }

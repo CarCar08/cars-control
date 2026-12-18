@@ -75,6 +75,23 @@
                         <ui:Button
                             Margin="0,0,10,0"
                             Padding="8,2"
+                            Command="{Binding Data.OpenStoreUpdatesCommand, Source={StaticResource Proxy}}"
+                            Content="Update in Microsoft Store"
+                            FontSize="12"
+                            ToolTip="Opens Microsoft Store's Downloads and updates page, where this app can update without admin rights."
+                            Visibility="{Binding OfferStore, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:Button
+                            Margin="0,0,10,0"
+                            Padding="8,2"
+                            Command="{Binding Data.LetItUpdateItselfCommand, Source={StaticResource Proxy}}"
+                            CommandParameter="{Binding}"
+                            Content="Let it update itself"
+                            FontSize="12"
+                            ToolTip="C.A.R.S. stops updating this app through winget and lists it as updating itself. Undo any time under Ignored."
+                            Visibility="{Binding OfferSelfUpdate, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:Button
+                            Margin="0,0,10,0"
+                            Padding="8,2"
                             Appearance="Transparent"
                             Command="{Binding Data.ShowChangesCommand, Source={StaticResource Proxy}}"
                             CommandParameter="{Binding}"
@@ -159,7 +176,7 @@
             <Grid Visibility="{Binding Banner, Converter={StaticResource NullToCollapsed}}">
                 <ui:InfoBar Visibility="{Binding Banner, Converter={StaticResource NullToCollapsed}}" ctl:Notice.AutoDismiss="True" Margin="0,0,0,12" IsClosable="True" IsOpen="{Binding Banner, Converter={StaticResource OpenWhileSet}, Mode=TwoWay}" Message="{Binding Banner}" Severity="{Binding BannerKind, Converter={StaticResource NoticeSeverity}}" />
                 <ui:Button
-                    Margin="0,0,12,12"
+                    Margin="0,0,56,12"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Command="{Binding OpenHistoryCommand}"
@@ -255,12 +272,22 @@
         <!--  Action bar (pinned now that the page fits the window)  -->
         <ui:Card Grid.Row="4" Margin="0,12,0,0" Padding="16,10">
             <Grid>
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                    <TextBlock VerticalAlignment="Center" Text="{Binding SelectionText}" />
-                    <ui:Button Margin="16,0,4,0" Command="{Binding SelectAllCommand}" Content="All" ToolTip="Tick every update." />
-                    <ui:Button Command="{Binding SelectNoneCommand}" Content="None" ToolTip="Untick every update." />
-                </StackPanel>
-                <ui:Button HorizontalAlignment="Right" Appearance="Primary" Command="{Binding UpdateSelectedCommand}" Content="Update selected" Icon="{ui:SymbolIcon ArrowDownload24}" ToolTip="Install the ticked updates. Admin ones share one approval; per-user ones need none." />
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <!-- Own columns: at a big Text size the two groups used to share one cell and None sat on top of Update selected. -->
+                <Grid VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Text="{Binding SelectionText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectionText}" />
+                    <ui:Button Grid.Column="1" Margin="16,0,4,0" Command="{Binding SelectAllCommand}" Content="All" ToolTip="Tick every update." />
+                    <ui:Button Grid.Column="2" Command="{Binding SelectNoneCommand}" Content="None" ToolTip="Untick every update." />
+                </Grid>
+                <ui:Button Grid.Column="1" Margin="12,0,0,0" HorizontalAlignment="Right" Appearance="Primary" Command="{Binding UpdateSelectedCommand}" Content="Update selected" Icon="{ui:SymbolIcon ArrowDownload24}" ToolTip="Install the ticked updates. Admin ones share one approval; per-user ones need none." />
             </Grid>
         </ui:Card>
     </Grid>

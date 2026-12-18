@@ -31,6 +31,20 @@ public class WingetErrorMapTests
 
     [Fact]
     public void Reboot_codes_count_as_success() => Assert.True(WingetErrorMap.Interpret(-1, ["Installer failed with exit code: 3010"]).Ok);
+
+    [Fact]
+    public void Hex_installer_codes_are_read_whole() // ChatGPT, 2026-11-05: was shown as "failed with exit code 0"
+    {
+        var o = WingetErrorMap.Interpret(unchecked((int)0x80073D28), ["Starting package install...",
+            "Installer failed with exit code: 0x80073d28 : The package installation failed because administrator privileges are required."]);
+        Assert.False(o.Ok);
+        Assert.Contains("administrator rights", o.Message);
+        Assert.DoesNotContain("exit code 0", o.Message);
+
+        var other = WingetErrorMap.Interpret(unchecked((int)0x8A150049), ["Installer failed with exit code: 0x80070005"]);
+        Assert.Equal(unchecked((int)0x80070005), other.InstallerExitCode);
+        Assert.Contains("0x80070005", other.Message);
+    }
 }
 
 public class ValidationTests

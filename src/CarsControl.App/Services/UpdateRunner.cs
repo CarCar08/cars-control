@@ -13,13 +13,17 @@ public enum ItemState { Pending, Running, Succeeded, Failed, Skipped }
 public sealed record UpdateOutcome(UpdateCandidate Candidate, ItemState State, string StatusText, string? Warning, UpdateRunResult Result, IReadOnlyList<string> Output)
 {
     public static string WaitingText => "Waiting for admin approval";
+
+    /// <summary>The installer said it worked, but the version didn't change.</summary>
+    public bool DidNotChange => State == ItemState.Failed && Result.Status == OpStatus.Succeeded;
 }
 
 public sealed record UpdateRunSummary(string Origin, bool DryRun, bool Cancelled, IReadOnlyList<UpdateOutcome> Outcomes, IReadOnlyList<UpdateCandidate> Waiting)
 {
     public int Updated => Outcomes.Count(o => o.State == ItemState.Succeeded && !o.Candidate.IsCheckAction);
     public int Ran => Outcomes.Count(o => o.State == ItemState.Succeeded && o.Candidate.IsCheckAction);
-    public int Failed => Outcomes.Count(o => o.State == ItemState.Failed);
+    public int Failed => Outcomes.Count(o => o.State == ItemState.Failed && !o.DidNotChange);
+    public int Unchanged => Outcomes.Count(o => o.DidNotChange);
     public int Skipped => Outcomes.Count(o => o.State == ItemState.Skipped);
 
     public bool RestartNeeded => Outcomes.Any(o => o.State == ItemState.Succeeded &&
@@ -139,7 +143,7 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
         var done = 0;
         var adminCancelled = false;
 
-        void Report(UpdateCandidate c, UpdateRunResult r, IReadOnlyList<string> output, ItemState? forced = null)
+        void Report(UpdateCandidate c, UpdateRunResult r, IReadOnlyList<string> output, ItemState? forced = null, DateTime? started = null)
         {
             if (r.Status == OpStatus.Cancelled && r.Message == HelperSessionClosedMessage)
             {
@@ -148,7 +152,7 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
                 Raise(() => ItemFinished?.Invoke(new UpdateOutcome(c, ItemState.Pending, UpdateOutcome.WaitingText, null, r, output)));
                 return;
             }
-            var o = Finish(c, r, output, forced, options);
+            var o = Finish(c, r, output, forced, options, started ?? DateTime.Now);
             outcomes.Add(o);
             Raise(() => ItemFinished?.Invoke(o));
         }
@@ -163,6 +167,7 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
             if (wu.Count > 0)
             {
                 var output = new List<string>();
+                var wuStarted = DateTime.Now;
                 foreach (var i in wu) Raise(() => ItemStarted?.Invoke(i));
 
                 // A feature upgrade or a driver can't be undone by hand: make a restore point first (when you want one).
@@ -191,7 +196,7 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
                 {
                     Progress(done, total, $"Installing {wu.Count} Windows update(s)…");
                     var r = await SafeRun(true, () => executor.WindowsUpdatesAsync(wu, l => Line(wu[0], output, l), ct));
-                    foreach (var i in wu) Report(i, r, output);
+                    foreach (var i in wu) Report(i, r, output, started: wuStarted);
                     if (r.Status == OpStatus.Cancelled && r.Message.Contains("approval")) adminCancelled = true;
                 }
                 done += wu.Count;
@@ -207,11 +212,12 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
                 else
                 {
                     var output = new List<string>();
+                    var started = DateTime.Now;
                     Raise(() => ItemStarted?.Invoke(item));
                     Progress(done, total, $"Updating {item.Title} ({done + 1} of {queue.Count})");
                     var r = await SafeRun(item.NeedsAdmin, () => executor.RunAsync(item, l => Line(item, output, l), ct));
                     if (r.Status == OpStatus.Cancelled && item.NeedsAdmin && r.Message.Contains("approval")) adminCancelled = true;
-                    Report(item, r, output);
+                    Report(item, r, output, started: started);
                 }
                 done++;
                 Progress(done, total, null);
@@ -273,8 +279,12 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
         Raise(() => ItemLine?.Invoke(c, text));
     }
 
-    private UpdateOutcome Finish(UpdateCandidate c, UpdateRunResult r, IReadOnlyList<string> output, ItemState? forced, UpdateRunOptions options)
+    private UpdateOutcome Finish(UpdateCandidate c, UpdateRunResult r, IReadOnlyList<string> output, ItemState? forced, UpdateRunOptions options, DateTime started)
     {
+        var finished = DateTime.Now;
+        if (r.Status != OpStatus.DryRun && forced is null
+            && LauncherInstallers.ShouldOffer(LauncherInstallers.Record(db, c, r, finished - started)) && r.Unchanged && r.Remedy == UpdateRemedy.None)
+            r = r with { Remedy = UpdateRemedy.LetItUpdateItself, Warnings = [.. r.Warnings ?? [], LauncherInstallers.Explanation(c.Title)] };
         var state = forced ?? (r.Ok ? ItemState.Succeeded : r.Status == OpStatus.Cancelled ? ItemState.Skipped : ItemState.Failed);
         var status = r.Status == OpStatus.DryRun ? $"Would run: {r.Message}" : r.Message;
         var warning = r.Warnings is { Count: > 0 } w ? string.Join(" ", w) : null;
@@ -293,7 +303,7 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
             var message = warning is null ? r.Message : $"{r.Message} — {warning}";
             if (options.Origin != "Refresh") message += $" ({options.Origin})";
             db.AddHistory(new HistoryEntry(
-                0, DateTime.Now.AddSeconds(-1), DateTime.Now, "update", c.Key, c.Title, c.Source.ToString(),
+                0, started, finished, "update", c.Key, c.Title, c.Source.ToString(),
                 c.CurrentVersion, c.AvailableVersion, r.Elevated,
                 state == ItemState.Skipped ? "Skipped" : r.Status.ToString(), r.ExitCode, message, text));
         }

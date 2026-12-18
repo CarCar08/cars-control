@@ -161,7 +161,7 @@ public static partial class ArpProvider
     }
 
     private static string? Str(IReadOnlyDictionary<string, object?> v, string name) =>
-        v.TryGetValue(name, out var o) && o is string s && s.Length > 0 ? s : null;
+        v.TryGetValue(name, out var o) && o is string s && s.Trim().TrimEnd('\0').Trim() is { Length: > 0 } t ? t : null;
 
     private static long? Dword(IReadOnlyDictionary<string, object?> v, string name) => v.TryGetValue(name, out var o) ? o switch
     {

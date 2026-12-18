@@ -32,6 +32,12 @@ public static class ChannelClassifier
         ["Microsoft.WSL"] = UpdateChannel.Wsl,          // winget's MSI path fails here (0x80073CF9); use `wsl --update`
         ["Microsoft.GameInput"] = UpdateChannel.System, // serviced by Windows Update / games, MSI 1603 via winget
         ["Microsoft.Office"] = UpdateChannel.Office,
+        // winget's package is a small launcher installer: it "succeeds" in a second and the app updates itself later
+        // (G HUB stayed on the old version for 12 hours after two runs, 2026-11-05). Roblox has no version in the
+        // registry either, so winget would offer it forever.
+        ["Logitech.GHUB"] = UpdateChannel.SelfUpdating,
+        ["Roblox.Roblox"] = UpdateChannel.SelfUpdating,
+        ["Roblox.RobloxStudio"] = UpdateChannel.SelfUpdating,
     };
 
     private static readonly string[] GamePathMarkers =
@@ -40,7 +46,7 @@ public static class ChannelClassifier
         @"\EA Games\", @"\Ubisoft Game Launcher\games\", @"\XboxGames\",
     ];
 
-    public static UpdateChannel Classify(AppEntry a)
+    public static UpdateChannel Classify(AppEntry a, IReadOnlyCollection<string>? yourSelfUpdating = null)
     {
         var name = a.Name;
 
@@ -48,10 +54,15 @@ public static class ChannelClassifier
         if (LauncherNames.Any(n => name.Equals(n, StringComparison.OrdinalIgnoreCase))) return UpdateChannel.Launcher;
 
         if (a.WingetId is { } id && WingetOverrides.TryGetValue(id, out var forced)) return forced;
+        if (a.WingetId is { } own && yourSelfUpdating?.Contains(own, StringComparer.OrdinalIgnoreCase) == true) return UpdateChannel.SelfUpdating;
         if (name.StartsWith("Windows Subsystem for Linux", StringComparison.OrdinalIgnoreCase)) return UpdateChannel.Wsl;
         if (IsOffice(a)) return UpdateChannel.Office;
 
         if (IsGame(a)) return UpdateChannel.Game;
+
+        // A Microsoft Store copy is kept current by the Store. winget's own build of the same app can need admin rights
+        // to replace it (ChatGPT: 0x80073D28, 2026-11-05).
+        if (a.Source == AppSource.Msix && a.Channel == UpdateChannel.Store) return UpdateChannel.Store;
 
         if (a.WingetId is not null) return UpdateChannel.Winget;
 

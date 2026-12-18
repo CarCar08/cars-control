@@ -33,7 +33,7 @@ public static partial class WingetErrorMap
     public static WingetOutcome Interpret(int exitCode, IReadOnlyList<string> output)
     {
         var text = string.Join("\n", output);
-        int? installerCode = InstallerExit().Match(text) is { Success: true } m && int.TryParse(m.Groups[1].Value, out var ic) ? ic : null;
+        int? installerCode = InstallerExit().Match(text) is { Success: true } m ? ParseCode(m.Groups[1].Value) : null;
 
         var code = unchecked((uint)exitCode);
         // The app updated itself (or another tool did) after the check: winget exits 0x8A15002B with
@@ -58,6 +58,8 @@ public static partial class WingetErrorMap
             // signed in, so Windows refuses (WSL via UniGetUI, 2026-08-19 and 09-05). Same remedy as
             // 0x8A150014: run it as you.
             0x80073D19 => new(WingetFailure.NotFoundForAccount, "This package installs per-user and the admin account isn't signed in (0x80073D19) — it has to update as you."),
+            // ChatGPT, 2026-11-05: Store-signed package, and winget's newer build needs admin rights to install.
+            0x80073D28 => new(WingetFailure.MsixFailed, "Windows says this version needs administrator rights to install (0x80073D28). If the app came from the Microsoft Store, update it there: Microsoft Store › Library › Get updates.", InstallerExitCode: unchecked((int)0x80073D28)),
             0x80073CF9 => new(WingetFailure.MsixFailed, "The package install failed. This app should be updated through its own channel instead of winget."),
             0x40010004 => new(WingetFailure.Terminated, "The installer was terminated part-way (usually the app was running or closed mid-update)."),
             _ when installerCode is not null => InstallerFailure(installerCode.Value),
@@ -68,15 +70,25 @@ public static partial class WingetErrorMap
         };
     }
 
+    /// <summary>winget prints MSI/EXE codes in decimal and MSIX errors as hex ("0x80073d28").</summary>
+    internal static int? ParseCode(string s)
+    {
+        if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            return uint.TryParse(s.AsSpan(2), System.Globalization.NumberStyles.HexNumber, null, out var h) ? unchecked((int)h) : null;
+        return int.TryParse(s, out var d) ? d : null;
+    }
+
     private static WingetOutcome InstallerFailure(int ic) => ic switch
     {
+        _ when unchecked((uint)ic) == 0x80073D28 => Interpret(ic, []),
         3010 or 1641 => new(WingetFailure.RebootRequired, "Updated — restart needed to finish.", true, ic),
         1618 => new(WingetFailure.InstallInProgress, "Another installation is running (MSI 1618). Try again when it finishes.", InstallerExitCode: ic),
         1603 => new(WingetFailure.InstallerFailed, "The installer hit a fatal error (MSI 1603). Common causes: the app is running, or a restart is pending.", InstallerExitCode: ic),
         1602 or 1223 => new(WingetFailure.InstallerFailed, "The installer was cancelled.", InstallerExitCode: ic),
+        < 0 => new(WingetFailure.InstallerFailed, $"The installer failed with error 0x{unchecked((uint)ic):X8}.", InstallerExitCode: ic),
         _ => new(WingetFailure.InstallerFailed, $"The installer failed with exit code {ic}.", InstallerExitCode: ic),
     };
 
-    [GeneratedRegex(@"Installer failed with exit code:\s*(-?\d+)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"Installer failed with exit code:\s*(0x[0-9a-f]+|-?\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex InstallerExit();
 }

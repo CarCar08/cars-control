@@ -125,3 +125,46 @@ public class WingetShowTests
         Assert.Null(info.BestUrl);
     }
 }
+
+public class LauncherInstallerTests
+{
+    private static UpdateCandidate Winget(string id) => new() { Key = "winget:" + id, Source = UpdateSource.Winget, Title = id, PackageId = id, AvailableVersion = "2.0" };
+
+    private static UpdateRunResult Unchanged => new(CarsControl.Contracts.OpStatus.Succeeded, "Updated", false, Unchanged: true);
+
+    [Fact]
+    public void Two_quick_unchanged_runs_in_a_row_offer_to_let_it_update_itself() // G HUB and Roblox, 2026-11-05
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"cars-test-{Guid.NewGuid():N}.db");
+        try
+        {
+            var db = new CarsControl.Core.Data.CarsDb(path);
+            var c = Winget("Contoso.Launcher");
+            Assert.False(LauncherInstallers.ShouldOffer(LauncherInstallers.Record(db, c, Unchanged, TimeSpan.FromSeconds(2))));
+            Assert.True(LauncherInstallers.ShouldOffer(LauncherInstallers.Record(db, c, Unchanged, TimeSpan.FromSeconds(3))));
+
+            // A slow run (app open, restart pending) or a real update starts over.
+            var other = Winget("Contoso.Slow");
+            LauncherInstallers.Record(db, other, Unchanged, TimeSpan.FromSeconds(2));
+            Assert.Equal(0, LauncherInstallers.Record(db, other, Unchanged, TimeSpan.FromMinutes(5)));
+            LauncherInstallers.Record(db, other, Unchanged, TimeSpan.FromSeconds(2));
+            Assert.Equal(0, LauncherInstallers.Record(db, other, new(CarsControl.Contracts.OpStatus.Succeeded, "Updated", false), TimeSpan.FromSeconds(2)));
+
+            // A failure says nothing either way.
+            Assert.Equal(2, LauncherInstallers.Record(db, c, new(CarsControl.Contracts.OpStatus.Failed, "x", false), TimeSpan.FromSeconds(1)));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Your_self_updating_choice_keeps_winget_away()
+    {
+        var app = new CarsControl.Core.Models.AppEntry { Key = "k", Name = "Contoso", WingetId = "Contoso.App", Source = CarsControl.Core.Models.AppSource.Arp };
+        Assert.Equal(CarsControl.Core.Models.UpdateChannel.Winget, CarsControl.Core.Inventory.ChannelClassifier.Classify(app));
+        Assert.Equal(CarsControl.Core.Models.UpdateChannel.SelfUpdating, CarsControl.Core.Inventory.ChannelClassifier.Classify(app, ["contoso.app"]));
+    }
+}

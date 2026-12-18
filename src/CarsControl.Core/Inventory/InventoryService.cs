@@ -16,6 +16,9 @@ public sealed class InventoryService
 {
     public ProtectedApps Protected { get; set; } = new();
 
+    /// <summary>winget ids you chose to leave to the app's own updater (settings).</summary>
+    public IReadOnlyCollection<string> SelfUpdating { get; set; } = [];
+
     public async Task<InventorySnapshot> LoadAsync(CancellationToken ct = default)
     {
         var arpTask = Task.Run(ArpProvider.ReadAll, ct);
@@ -36,7 +39,7 @@ public sealed class InventoryService
         Correlator.Apply(apps, winget);
         foreach (var a in apps)
         {
-            a.Channel = ChannelClassifier.Classify(a);
+            a.Channel = ChannelClassifier.Classify(a, SelfUpdating);
             a.IsProtected = Protected.IsProtected(a);
         }
         apps.Sort((x, y) => string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase));

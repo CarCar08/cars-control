@@ -189,7 +189,7 @@ public sealed class MaintenanceService
                 if (items.Count > 0 && await _updates.RunAsync(items, new UpdateRunOptions { Origin = origin, Unattended = unattended }) is { } u)
                 {
                     updated = u.Updated;
-                    failed = u.Failed;
+                    failed = u.Failed + u.Unchanged;
                     _queue.Add(u.Waiting, origin);
                 }
             }

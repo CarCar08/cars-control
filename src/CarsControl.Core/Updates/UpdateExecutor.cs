@@ -7,6 +7,9 @@ using CarsControl.Core.Winget;
 
 namespace CarsControl.Core.Updates;
 
+/// <summary>What a failed row offers to do next.</summary>
+public enum UpdateRemedy { None, SkipVersion, MicrosoftStore, LetItUpdateItself }
+
 public sealed record UpdateRunResult(
     OpStatus Status,
     string Message,
@@ -15,7 +18,9 @@ public sealed record UpdateRunResult(
     bool RebootRequired = false,
     IReadOnlyList<string>? Warnings = null,
     string? LogPath = null,
-    CatalogMismatch? Mismatch = null)
+    CatalogMismatch? Mismatch = null,
+    bool Unchanged = false,
+    UpdateRemedy Remedy = UpdateRemedy.None)
 {
     public bool Ok => Status is OpStatus.Succeeded or OpStatus.DryRun;
 }
@@ -49,7 +54,8 @@ public sealed class UpdateExecutor(IHelperChannel helper)
             case UpdateSource.Winget:
                 var before = c.App?.Arp is { } loc ? ArpProvider.ReadOne(loc) : null;
                 var result = c.NeedsAdmin ? await WingetViaHelperAsync(c, onLine, ct) : await WingetAsUserAsync(c.PackageId!, onLine, ct);
-                return result.Status == OpStatus.Succeeded ? Verify(c, before, result) : result;
+                if (result.Status == OpStatus.Succeeded) return Verify(c, before, result);
+                return unchecked((uint)result.ExitCode) == 0x80073D28 ? result with { Remedy = UpdateRemedy.MicrosoftStore } : result;
 
             case UpdateSource.Store:
                 return FromHelper(await SendAdminAsync(new StoreUpdateOp(), onLine, ct));
@@ -169,7 +175,8 @@ public sealed class UpdateExecutor(IHelperChannel helper)
             warnings.Add($"Reported success, but {Path.GetFileName(icon)} is missing — the app may be broken.");
 
         CatalogMismatch? mismatch = null;
-        if (after is not null && before is not null && after.Version == before.Version && c.AvailableVersion is not null && after.Version != c.AvailableVersion)
+        if (after is not null && before is not null && !string.IsNullOrWhiteSpace(after.Version)
+            && after.Version == before.Version && c.AvailableVersion is not null && after.Version != c.AvailableVersion)
         {
             // Why? Most often winget's catalog itself is wrong: it offers a new version but downloads the old installer.
             mismatch = WingetLog.CheckFile(result.LogPath, c.AvailableVersion);
@@ -179,6 +186,13 @@ public sealed class UpdateExecutor(IHelperChannel helper)
                 : $"The installer said it worked, but {c.Title} is still {after.Version}." + (how is null ? " It may finish after a restart, or the app may need to be closed first." : " " + how));
         }
 
-        return warnings.Count == 0 ? result : result with { Warnings = warnings, Mismatch = mismatch };
+        if (warnings.Count == 0) return result;
+        return result with
+        {
+            Warnings = warnings,
+            Mismatch = mismatch,
+            Unchanged = mismatch is null && after is not null && before is not null && after.Version == before.Version,
+            Remedy = mismatch is not null ? UpdateRemedy.SkipVersion : UpdateRemedy.None,
+        };
     }
 }

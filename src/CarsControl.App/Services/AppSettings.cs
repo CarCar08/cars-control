@@ -60,6 +60,12 @@ public sealed class AppSettings
         set => Store.Update(s => s.ProtectedApps = value.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList());
     }
 
+    public IReadOnlyList<string> SelfUpdatingApps
+    {
+        get => S.SelfUpdatingApps;
+        set => Store.Update(s => s.SelfUpdatingApps = value.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct(StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
     /// <summary>Small UI choices worth keeping between runs (Storage sort orders and selected drives).</summary>
     public string? GetUi(string key) => S.Ui.TryGetValue(key, out var v) ? v : null;
 
