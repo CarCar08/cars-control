@@ -22,6 +22,17 @@ switch (cmd)
         var original = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CarsControl");
         foreach (var name in new[] { "settings.json", "inventory.json" })
             if (File.Exists(Path.Combine(original, name))) File.Copy(Path.Combine(original, name), Path.Combine(destination, name));
+        if (demo && File.Exists(Path.Combine(destination, "settings.json")))
+        {
+            // Public screenshots show the product's own defaults (teal accent, dark theme), not this PC's choices, and never an alert topic.
+            var settingsFile = Path.Combine(destination, "settings.json");
+            if (System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(settingsFile)) is System.Text.Json.Nodes.JsonObject settingsNode)
+            {
+                settingsNode.Remove("Appearance");
+                settingsNode.Remove("Alerts");
+                File.WriteAllText(settingsFile, settingsNode.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            }
+        }
         if (demo && File.Exists(Path.Combine(destination, "inventory.json")))
         {
             // Screenshots for the public docs: only common, generic apps, and the profile path rewritten.

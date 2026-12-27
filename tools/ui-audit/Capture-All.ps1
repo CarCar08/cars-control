@@ -65,7 +65,7 @@ $settingsFile = Join-Path $devData 'settings.json'
 $stamp = Get-Date -Format 'yyyy-MM-dd_HHmm'
 $outRoot = Join-Path $PSScriptRoot "screens\$stamp"
 New-Item -ItemType Directory -Force $outRoot | Out-Null
-$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'tv'
+$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'adjacent'
 if ($Docs) { $env:CARS_DOC_SHOT = '1' }   # no "TEST COPY" in the window title of the documentation screenshots
 $env:CARS_DEV_FAKE_APPROVALS = '1'   # Home's "admin items waiting" card, with sample items that are never saved
 $shots = New-Object System.Collections.Generic.List[object]
@@ -259,12 +259,12 @@ function Tour([switch]$Full) {
   }
   # Settings has a section list since round 6: photograph every section (and the bottom of long ones).
   $n = 0
-  foreach ($section in 'Scheduled maintenance', 'Gaming mode', 'Phone alerts', 'Health', 'Command palette', 'Background work', 'Admin helper', 'This PC', 'Protected apps', 'Ignored updates', 'About and updates', 'Data and files') {
+  foreach ($section in 'Scheduled maintenance', 'Gaming mode', 'Notifications', 'Health', 'Command palette', 'Background work', 'Admin helper', 'This PC', 'Protected apps', 'Ignored updates', 'About and updates', 'Data and files') {
     $n++
     if (Select1 $section) {
       $slug = '17-settings-{0:00}-{1}' -f $n, ($section -replace ' ', '-').ToLower()
       Shot $slug
-      if ($Full -and $section -in 'Gaming mode', 'Phone alerts') { ScrollPage 100; Shot "$slug-bottom"; ScrollPage 0 }
+      if ($Full -and $section -in 'Gaming mode', 'Notifications') { ScrollPage 100; Shot "$slug-bottom"; ScrollPage 0 }
     }
   }
   Select1 'Appearance' | Out-Null

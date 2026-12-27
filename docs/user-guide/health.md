@@ -54,6 +54,8 @@ Every value has a tooltip saying what it means and what's good or bad. A drive r
 
 <img src="../images/health-sleep.png" alt="Sleep and boot" width="800">
 
+**Start-up speed:** press **Read start-up times** (admin) to see your typical start-up (the middle of the last 10) and what Windows says slowed it. An app with its own start-up entry gets a **Don't start with Windows** button (the same switch as Task Manager; press again to undo). After your next restart, read again to compare before and after.
+
 * **Freezes.** When the whole PC freezes, Windows' clock stops and catches up afterwards, so each freeze is measured exactly (how long, when). A pattern around gaming, sleep or one driver stands out here.
 * **Sleep and wake-up.** Each time the PC went to sleep and woke up, whether you used the power button or Windows chose to, how long waking took, and what woke it.
 * **Drivers that stopped the PC from sleeping.** Windows logs when a driver refuses to let a power transition finish; this lists them.

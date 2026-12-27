@@ -9,7 +9,7 @@ $root = Resolve-Path "$PSScriptRoot\..\.."
 . (Join-Path $PSScriptRoot 'Initialize-DevData.ps1')
 $devData = Initialize-DevData $root
 $exe = (Get-ChildItem "$root\src\CarsControl.App\bin\Debug" -Recurse -Filter CarsControl.exe | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
-$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'tv'
+$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'adjacent'
 $settingsFile = Join-Path $devData 'settings.json'
 $settingsBefore = if (Test-Path -LiteralPath $settingsFile) { [IO.File]::ReadAllBytes($settingsFile) } else { $null }
 $result = Join-Path $env:TEMP 'CarsControl\tab-order.txt'

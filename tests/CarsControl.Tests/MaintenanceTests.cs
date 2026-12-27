@@ -91,8 +91,8 @@ public class MaintenanceScheduleTests
     {
         var s = Weekly();
         Assert.False(MaintenanceSchedule.MayStart(s, TimeSpan.FromHours(1), gaming: true));
-        Assert.False(MaintenanceSchedule.MayStart(s, TimeSpan.FromMinutes(2), gaming: false));
-        Assert.True(MaintenanceSchedule.MayStart(s, TimeSpan.FromMinutes(5), gaming: false));
+        Assert.False(MaintenanceSchedule.MayStart(s, TimeSpan.FromMinutes(14), gaming: false));
+        Assert.True(MaintenanceSchedule.MayStart(s, TimeSpan.FromMinutes(15), gaming: false));
     }
 
     [Fact]

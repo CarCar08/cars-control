@@ -3,7 +3,9 @@ using System.Windows.Threading;
 using CarsControl.Core.Cleanup;
 using CarsControl.Core.Data;
 using CarsControl.Core.Maintenance;
+using CarsControl.Core.Health;
 using CarsControl.Core.Settings;
+using CarsControl.Core.Storage;
 using CarsControl.Core.Updates;
 
 namespace CarsControl.App.Services;
@@ -90,6 +92,13 @@ public sealed class MaintenanceService
 
     public void Stop() => _timer.Stop();
 
+    private string? _busyReason;
+
+    /// <summary>Full-screen app, Steam download or (if chosen) a busy graphics card: checked only when a run is due and you have been away long enough.</summary>
+    private string? BusyNow() => MaintenanceSchedule.BusyReason(Settings, UserIdle.FullScreenBusy,
+        Settings.WaitForSteamDownloads && SteamDownloads.IsDownloading(GameLibraries.SteamLibraryRoots(), DateTime.Now),
+        Settings.WaitWhileGpuBusy ? NvidiaSensors.Read().Max(g => g.GpuLoadPct) : null);
+
     public DateTime? NextRun => MaintenanceSchedule.Next(Settings, DateTime.Now);
 
     /// <summary>"Next: Sun 03:00" / "Off" / "Due — waiting until you're idle" / "Waits until your game ends".</summary>
@@ -100,7 +109,9 @@ public sealed class MaintenanceService
             if (!Settings.Enabled) return "Scheduled maintenance is off";
             if (IsRunning) return "Running now…";
             if (MaintenanceSchedule.Due(Settings, State, DateTime.Now) is not null)
-                return _game.IsOn ? "Due — waits until your game ends" : $"Due — starts after {Settings.IdleMinutes} min without input";
+                return _game.IsOn ? "Due — waits until your game ends"
+                    : _busyReason is { } why ? $"Due — waiting, {why}"
+                    : $"Due — starts after {Settings.IdleMinutes} min without input";
             return NextRun is { } next ? $"Next: {MaintenanceSchedule.When(next, DateTime.Now)}" : "No days chosen";
         }
     }
@@ -162,7 +173,14 @@ public sealed class MaintenanceService
                 Changed?.Invoke();
                 return;
             }
-            if (!MaintenanceSchedule.MayStart(Settings, UserIdle.Current, _game.IsOn) || UserIdle.FullScreenBusy) return;
+            if (!MaintenanceSchedule.MayStart(Settings, UserIdle.Current, _game.IsOn)) return;
+            var why = await Task.Run(BusyNow);
+            if (why != _busyReason)
+            {
+                _busyReason = why;
+                Changed?.Invoke();
+            }
+            if (why is not null) return;
 
             var origin = State.PostponedForGame ? "Maintenance after your game"
                 : DateTime.Now - due > TimeSpan.FromMinutes(15) ? "Missed maintenance"

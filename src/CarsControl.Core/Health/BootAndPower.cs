@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace CarsControl.Core.Health;
 
-public sealed record SlowItem(string Kind, string Name, TimeSpan Cost);
+public sealed record SlowItem(string Kind, string Name, TimeSpan Cost, string? File = null);
 
 public sealed record BootRecord(DateTime At, TimeSpan Boot, TimeSpan MainPath, TimeSpan PostBoot, TimeSpan Kernel, TimeSpan Drivers, TimeSpan Explorer)
 {
@@ -36,7 +36,8 @@ public static class BootPerformance
         // What slowed boots: the worst per name, so a program that slows every boot shows once with its worst cost.
         var slow = events.Where(e => e.Id is 101 or 102 or 103)
             .Select(e => new SlowItem(e.Id switch { 101 => "App", 102 => "Driver", _ => "Service" },
-                e.Get("FriendlyName") is { Length: > 0 } f ? f : e.Get("Name") ?? e.Get("FileName") ?? "unknown", Ms(e, "TotalTime")))
+                e.Get("FriendlyName") is { Length: > 0 } f ? f : e.Get("Name") ?? e.Get("FileName") ?? "unknown", Ms(e, "TotalTime"),
+                e.Get("Name") ?? e.Get("FileName")))
             .GroupBy(s => (s.Kind, s.Name)).Select(g => g.OrderByDescending(s => s.Cost).First())
             .OrderByDescending(s => s.Cost).Take(12).ToList();
         return new BootReport(boots, shutdowns, slow);

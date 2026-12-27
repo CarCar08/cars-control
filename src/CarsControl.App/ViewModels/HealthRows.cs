@@ -121,8 +121,9 @@ public sealed record BootRow(string When, string Total, string Detail, bool IsSl
     public override string ToString() => $"{When}: start-up {Total}";
 }
 
-public sealed record SlowItemRow(string Kind, string Name, string Cost)
+public sealed record SlowItemRow(string Kind, string Name, string Cost, CarsControl.Core.Startup.StartupItem? Entry = null)
 {
+    public string ActionText => Entry is { Enabled: false } ? "Start with Windows again" : "Don't start with Windows";
     public override string ToString() => $"{Kind} {Name}: {Cost}";
 }
 

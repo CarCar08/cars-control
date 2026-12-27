@@ -26,7 +26,7 @@ $devData = Initialize-DevData ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '
 $deny = 'Free up|Find leftovers|Update everything|Update selected|Update now|Uninstall|Clean selected|Quarantine|Recycle|Restore|Empty|^Import|No thanks|Test admin helper|Measure admin|Exit|^Close$|Stop ignoring|^Save$|Reset to defaults|Start with Windows|Keep running|Protect|^Open|^Show$|^Folder$|Copy|Drive [A-Z]:|Rescan|^Minimize|^Maximize|^Restore|Leave them|Uninstall selected|^Select |Caret|Send test|Install|Apply|Undo|Finish|Pause|Restart|Delete|Remove|Move it|Run now|Sync now|Back up|Download|Approve'
 $safeInvoke = '^(What is |Help$|Refresh$|Re-check$|Check (now|for updates)$|Clear (search|filters)$|Show (details|all|ignored)|Details$|Reset filters$|Find duplicates$|Search$|Updates ready$|Reclaimable space$|Installed apps$|Games$|All history$|Schedule$)'
 
-$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'tv'
+$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'adjacent'
 function Get-Main {
   $p = Get-Process CarsControl -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
   if (-not $p) {

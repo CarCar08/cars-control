@@ -88,7 +88,7 @@ internal static class DevWindowPlacement
         var others = monitors.Where(m => (m.Flags & MONITORINFOF_PRIMARY) == 0).ToList();
         if (primary.Size == 0 || others.Count == 0) return null;
 
-        var wanted = (Environment.GetEnvironmentVariable("CARS_DEV_MONITOR") ?? "tv").Trim();
+        var wanted = (Environment.GetEnvironmentVariable("CARS_DEV_MONITOR") ?? "adjacent").Trim();
         var adjacent = others.Where(m => Touches(m.Monitor, primary.Monitor)).ToList();
         var far = others.Where(m => !Touches(m.Monitor, primary.Monitor)).ToList();
 

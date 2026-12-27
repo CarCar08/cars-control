@@ -5,6 +5,6 @@ function Initialize-DevData([string]$repoRoot, [switch]$Demo) {
   if ($LASTEXITCODE -ne 0) { throw 'Could not prepare isolated UI test data.' }
   $env:CARS_DEV_DATA_ROOT = $devRoot
   $env:CARS_DEMO = if ($Demo) { '1' } else { $null }
-  $env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'tv'
+  $env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'adjacent'
   $devRoot
 }

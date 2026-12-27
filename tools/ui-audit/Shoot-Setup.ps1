@@ -52,7 +52,7 @@ public static class CarsShotBounds {
 $AE = [System.Windows.Automation.AutomationElement]; $TS = [System.Windows.Automation.TreeScope]
 New-Item -ItemType Directory -Force $Out | Out-Null
 $env:CARS_DEV_INSTANCE = '1'
-$env:CARS_DEV_MONITOR = 'tv'
+$env:CARS_DEV_MONITOR = 'adjacent'
 $base = [IO.Path]::GetFullPath((Join-Path $env:TEMP 'cars-setup-visual'))
 $tempRoot = [IO.Path]::GetFullPath($env:TEMP).TrimEnd('\') + '\'
 if (-not $base.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase) -or (Split-Path $base -Leaf) -ne 'cars-setup-visual') { throw 'Setup sandbox escaped its temporary directory.' }

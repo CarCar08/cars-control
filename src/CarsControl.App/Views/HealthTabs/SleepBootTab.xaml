@@ -84,6 +84,7 @@
 
             <!--  start-up times  -->
             <TextBlock Margin="0,18,0,6" Style="{StaticResource SectionTitle}" Text="Start-up and shut-down times" />
+            <TextBlock Margin="0,0,0,6" Text="{Binding StartupSpeedText}" TextWrapping="Wrap" Visibility="{Binding StartupSpeedText, Converter={StaticResource EmptyToCollapsed}}" />
             <StackPanel Margin="0,0,0,6" Orientation="Horizontal">
                 <ui:Button Command="{Binding ReadBootTimesCommand}" Content="Read start-up times" Icon="{ui:SymbolIcon Timer24}" IsEnabled="{Binding SleepBusy, Converter={StaticResource InverseBool}}" ToolTip="Windows keeps these in a log only administrators can read" />
                 <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Subtle}" Text="{Binding BootStatus}" />
@@ -113,10 +114,12 @@
                                 <ColumnDefinition Width="80" />
                                 <ColumnDefinition Width="300" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{StaticResource Subtle}" Text="{Binding Kind}" />
                             <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="{Binding Cost}" />
+                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Cost}" />
+                            <ui:Button Grid.Column="3" Padding="8,2" AutomationProperties.Name="{Binding ActionText}" Command="{Binding DataContext.ToggleSlowStartupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Content="{Binding ActionText}" Visibility="{Binding Entry, Converter={StaticResource NullToCollapsed}}" ToolTip="The same switch as Task Manager's Startup list. The app stays installed; press again to undo." />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

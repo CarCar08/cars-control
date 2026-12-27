@@ -19,6 +19,8 @@ Settings has a list of sections on the left and one section at a time on the rig
 
 Run updates and cleanup on a schedule, by default **Sunday at 03:00**. It runs **as you while you're away** (after you've been idle for a set number of minutes, nothing full screen, never during a game). Choose **Install updates from** (which sources) and **Clean up** (which categories). Only updates that are ticked by default run: held drivers and ignored updates are left alone, and apps that are open are skipped, never closed. **Run now** does it immediately. See [Automation](automation.md#scheduled-maintenance).
 
+A due run starts only once you have been away for the time you set (15 minutes by default for new installs). It also waits while a full-screen app is open and, by default, while **Steam is downloading or updating a game** (read from Steam's own files). An optional switch also waits while the graphics card is busy (70% or more, NVIDIA cards); it is off by default because something that always uses the card, like a render or Salad, would keep maintenance waiting forever. While it waits, the status line says why.
+
 ## Gaming mode
 
 <img src="../images/settings-gaming.png" alt="Settings, Gaming mode" width="800">

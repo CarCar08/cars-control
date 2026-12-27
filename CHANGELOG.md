@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 — maintenance that waits its turn, and startup speed (2026-12-26)
+
+**Startup speed**
+- Health › Sleep & boot shows a **typical start-up time** (the middle of your last 10), puts **Don't start with Windows** next to apps
+  Windows says slowed a start-up (undo with the same button), and compares start-up time before and after your change.
+
+**Maintenance that stays out of your way**
+- Scheduled maintenance now also waits while **Steam is downloading or updating a game**, not just while a game runs. The
+  status line says why it is waiting. An optional switch waits while the graphics card is busy too (off by default).
+- New installs wait until you have been away **15 minutes** (it was 5). Your own setting is kept.
+
 ## 1.2.0 — fewer pop-ups and apps that keep failing (2026-12-26)
 
 **Updates**

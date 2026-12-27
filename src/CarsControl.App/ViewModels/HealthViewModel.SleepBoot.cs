@@ -75,7 +75,7 @@ public sealed partial class HealthViewModel
             foreach (var b in _boot.Boots.Take(12))
                 BootRows.Add(new BootRow($"{b.At:ddd d MMM, h:mm tt}", Seconds(b.Boot), $"Windows {Seconds(b.MainPath)} · after sign-in {Seconds(b.PostBoot)} · drivers {Seconds(b.Drivers)} · desktop {Seconds(b.Explorer)}", b.IsSlow));
             foreach (var s in _boot.Shutdowns.Take(8)) ShutdownRows.Add($"{s.At:ddd d MMM, h:mm tt}: {Seconds(s.Time)}");
-            foreach (var i in _boot.SlowItems) SlowItemRows.Add(new SlowItemRow(i.Kind, i.Name, Seconds(i.Cost)));
+            FillStartupSpeed();
             BootStatus = _boot.Boots.Count == 0 ? "No start-ups were recorded in the last 45 days." : $"{_boot.Boots.Count} start-ups read {DateTime.Now:h:mm tt}.";
             BuildOverview();
         }

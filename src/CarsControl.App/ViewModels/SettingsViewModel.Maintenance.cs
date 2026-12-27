@@ -28,6 +28,8 @@ public sealed partial class SettingsViewModel
     [ObservableProperty] private bool _maintenanceUpdates;
     [ObservableProperty] private bool _maintenanceCleanupOn;
     [ObservableProperty] private double _maintenanceIdleMinutes;
+    [ObservableProperty] private bool _maintenanceWaitSteam;
+    [ObservableProperty] private bool _maintenanceWaitGpu;
     [ObservableProperty] private string _maintenanceStatus = "";
 
     private void InitMaintenance(MaintenanceService maintenance)
@@ -81,6 +83,8 @@ public sealed partial class SettingsViewModel
         MaintenanceUpdates = m.RunUpdates;
         MaintenanceCleanupOn = m.RunCleanup;
         MaintenanceIdleMinutes = m.IdleMinutes;
+        MaintenanceWaitSteam = m.WaitForSteamDownloads;
+        MaintenanceWaitGpu = m.WaitWhileGpuBusy;
         foreach (var d in MaintenanceDays) d.IsSelected = m.Days.Contains(Enum.Parse<DayOfWeek>(d.Key));
         foreach (var s in MaintenanceSources) s.IsSelected = m.UpdateSources is null || m.UpdateSources.Contains(s.Key);
         var rules = m.CleanupRules;
@@ -100,6 +104,8 @@ public sealed partial class SettingsViewModel
     partial void OnMaintenanceUpdatesChanged(bool value) => SaveMaintenance(m => m.RunUpdates = value);
     partial void OnMaintenanceCleanupOnChanged(bool value) => SaveMaintenance(m => m.RunCleanup = value);
     partial void OnMaintenanceIdleMinutesChanged(double value) => SaveMaintenance(m => m.IdleMinutes = Math.Clamp((int)Math.Round(value), 0, 120));
+    partial void OnMaintenanceWaitSteamChanged(bool value) => SaveMaintenance(m => m.WaitForSteamDownloads = value);
+    partial void OnMaintenanceWaitGpuChanged(bool value) => SaveMaintenance(m => m.WaitWhileGpuBusy = value);
 
     partial void OnMaintenanceTimeChanged(string? value)
     {

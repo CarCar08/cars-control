@@ -9,7 +9,7 @@ if (-not $exePath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)
 $outPath = [IO.Path]::GetFullPath((Join-Path $root $Output))
 if (-not $outPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Output must be inside this repository.' }
 New-Item -ItemType Directory -Force -Path $outPath | Out-Null
-$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'tv'
+$env:CARS_DEV_INSTANCE = '1'; $env:CARS_HELPER_UNELEVATED = '1'; $env:CARS_DEV_MONITOR = 'adjacent'
 . (Join-Path $PSScriptRoot 'Initialize-DevData.ps1')
 $devData = Initialize-DevData $root
 $results = @()

@@ -21,7 +21,15 @@ public sealed class MaintenanceSettings
     public List<string>? CleanupRules { get; set; }
 
     /// <summary>A run is only started after this long without keyboard or mouse input.</summary>
-    public int IdleMinutes { get; set; } = 5;
+    public int IdleMinutes { get; set; } = 15;
+
+    /// <summary>Wait while Steam is downloading or updating a game.</summary>
+    public bool WaitForSteamDownloads { get; set; } = true;
+
+    /// <summary>Also wait while the graphics card is busy (off by default: always-on GPU work such as Salad or a render would keep maintenance waiting forever).</summary>
+    public bool WaitWhileGpuBusy { get; set; }
+
+    public int GpuBusyPercent { get; set; } = 70;
 }
 
 /// <summary>Gaming mode: what C.A.R.S. pauses while you play. Salad, notifications and your power plan

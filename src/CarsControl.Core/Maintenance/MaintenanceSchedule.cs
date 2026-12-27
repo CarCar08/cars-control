@@ -80,6 +80,15 @@ public static class MaintenanceSchedule
     public static bool MayStart(MaintenanceSettings s, TimeSpan idle, bool gaming) =>
         !gaming && idle >= TimeSpan.FromMinutes(Math.Clamp(s.IdleMinutes, 0, 120));
 
+    /// <summary>Why a due run keeps waiting even though you are idle, or null: a full-screen app, a Steam download, or (if chosen) a busy graphics card.</summary>
+    public static string? BusyReason(MaintenanceSettings s, bool fullScreen, bool steamDownloading, int? gpuLoadPercent)
+    {
+        if (fullScreen) return "a full-screen app is open";
+        if (s.WaitForSteamDownloads && steamDownloading) return "Steam is downloading";
+        if (s.WaitWhileGpuBusy && gpuLoadPercent is { } g && g >= Math.Clamp(s.GpuBusyPercent, 10, 100)) return "the graphics card is busy";
+        return null;
+    }
+
     /// <summary>"5 updated, 2.1 GB cleaned, 3 waiting for approval". No app names or paths (it's also
     /// what a phone alert says).</summary>
     public static string Describe(int updated, int failed, long freedBytes, int waiting)

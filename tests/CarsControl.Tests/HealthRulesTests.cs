@@ -105,7 +105,7 @@ public class BootPerformanceTests
 
         // The same app on two boots shows once, at its worst.
         Assert.Equal(2, report.SlowItems.Count);
-        Assert.Equal(new SlowItem("App", "Salad", TimeSpan.FromSeconds(35)), report.SlowItems[0]);
+        Assert.Equal(new SlowItem("App", "Salad", TimeSpan.FromSeconds(35), "salad.exe"), report.SlowItems[0]);
         Assert.Equal("Driver", report.SlowItems[1].Kind);
         Assert.Equal("nvlddmkm.sys", report.SlowItems[1].Name);
     }
