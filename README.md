@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/images/home.png" alt="C.A.R.S. Control, the Home page" width="860"></p>
 
-> Windows 10 (2004 or newer) and Windows 11, 64-bit. Free and open source (MIT). Not code-signed yet (see [Install](#install) and the [code signing policy](docs/code-signing-policy.md)). A macOS version is planned.
+> Windows 10 (2004 or newer) and Windows 11, 64-bit. Free and open source (MIT). Not code-signed yet: free code signing through the [SignPath Foundation](https://signpath.org) is being arranged (see [Install](#install) and the [code signing policy](docs/code-signing-policy.md)). A macOS version is planned.
 
 ## Why C.A.R.S. Control?
 
