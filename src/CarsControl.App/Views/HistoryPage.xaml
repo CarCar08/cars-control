@@ -115,13 +115,13 @@
                             Command="{Binding RestoreCommand}"
                             Content="Restore these leftovers"
                             Icon="{ui:SymbolIcon ArrowUndo24}"
-                            Visibility="{Binding Selected.CanRestore, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" ToolTip="Put quarantined files and registry values back in their original locations." />
+                            Visibility="{Binding Selected.CanRestore, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" ToolTip="Put the files and settings you removed back where they were." />
                         <ui:Button
                             Margin="0,0,8,0"
                             Command="{Binding FindLeftoversCommand}"
                             Content="Find leftovers…"
                             Icon="{ui:SymbolIcon Search24}"
-                            ToolTip="Look again for folders, registry keys and shortcuts this app left behind"
+                            ToolTip="Look again for folders, settings entries and shortcuts this app left behind"
                             Visibility="{Binding Selected.CanFindLeftovers, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                         <ui:Button Command="{Binding CopyOutputCommand}" Content="Copy" Icon="{ui:SymbolIcon Copy24}" ToolTip="Copy the full output of the selected operation." />
                     </StackPanel>

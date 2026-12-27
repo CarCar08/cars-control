@@ -62,12 +62,24 @@ public static partial class WingetErrorMap
             0x80073D28 => new(WingetFailure.MsixFailed, "Windows says this version needs administrator rights to install (0x80073D28). If the app came from the Microsoft Store, update it there: Microsoft Store › Library › Get updates.", InstallerExitCode: unchecked((int)0x80073D28)),
             0x80073CF9 => new(WingetFailure.MsixFailed, "The package install failed. This app should be updated through its own channel instead of winget."),
             0x40010004 => new(WingetFailure.Terminated, "The installer was terminated part-way (usually the app was running or closed mid-update)."),
+            _ when IsSourceProblem(exitCode, output) => new(WingetFailure.SourceBroken, "winget couldn't open its app catalog. C.A.R.S. refreshes it automatically (winget source update); if this keeps happening, run that command yourself."),
             _ when installerCode is not null => InstallerFailure(installerCode.Value),
             _ when text.Contains("No installed package found", StringComparison.OrdinalIgnoreCase) => Interpret(unchecked((int)0x8A150014), []),
             _ when text.Contains("No applicable installer found", StringComparison.OrdinalIgnoreCase) => Interpret(unchecked((int)0x8A150010), []),
             _ when text.Contains("No applicable upgrade found", StringComparison.OrdinalIgnoreCase) => Interpret(unchecked((int)0x8A15002B), []),
             _ => new(WingetFailure.Unknown, $"winget exited with 0x{code:X8}."),
         };
+    }
+
+    /// <summary>True when winget's own catalog (source) is the problem, which `winget source update` usually fixes:
+    /// the documented "source data is missing" exit code, or winget's wording for a source it could not open.</summary>
+    public static bool IsSourceProblem(int exitCode, IReadOnlyList<string> output)
+    {
+        if (unchecked((uint)exitCode) == 0x8A15000F) return true;
+        var text = string.Join("\n", output);
+        return text.Contains("Failed when opening source", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("Failed to open the predefined source", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("source data is missing", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>winget prints MSI/EXE codes in decimal and MSIX errors as hex ("0x80073d28").</summary>

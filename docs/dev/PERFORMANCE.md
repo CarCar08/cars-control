@@ -54,3 +54,16 @@ Freeing the pages alone saved only ~10 MB: `!address -summary` showed the commit
 | 3 | 1,168 ms | 313.3 MiB | 307.2 MiB | 40.5 MiB | 178.4 MiB | 0.033% |
 
 Reopening after a release rebuilt pages in 32–110 ms with no errors (working set 172 MiB after five pages). **Revised target:** a fresh window showing only Home already uses ~230 MB (.NET, WPF, WPF-UI and the Windows SDK projection), so "< 250 MB while browsing" isn't reachable without replacing the UI framework; it's replaced by "the tray copy gives its memory back" (met: 23–41 MB resident). Browsing stays around 300–320 MB.
+
+## 1.1.3 re-measure (2026-12-18, installed 1.1.2, from perf.log, 250 sessions)
+
+| Measure | Result | Target |
+|---|---|---|
+| First paint | 1.1–1.2 s (recent), 0.9–1.7 s range | < 1.5 s: met |
+| Idle CPU (window hidden, 10 s) | 0.02% | about 0%: met |
+| Working set, window hidden | 96 MB | tray after release: met |
+| Page switch, page already built | 52–142 ms | < 100 ms: about met |
+| Page switch, first visit | Cleanup 109, Health 136, Settings 144, Storage 166, Apps 477, Backup 610, Privacy 759 ms avg | none set |
+| Check now, all sources | 9–25 s (one 52 s outlier) | none set |
+
+Sources already run side by side; Windows Update (Microsoft's own search, 8–14 s) is the long pole, and every other source finishes in 0–6 s, so the Refresh page shows each result as it arrives. Nothing here justified a code change. The first-visit averages above were skewed by a few visits made while the app was busy scanning (up to 1.2–2.4 s); medians over 107–310 visits are Backup 63 ms, Privacy 136 ms, Home 138 ms and Apps 227 ms (p90 401 ms). Privacy's data reads take 2 ms for 37 rows (measured); the rest is WPF building the page. Apps already virtualizes its grid. Pre-building pages at idle would cost memory the tray release works to give back, so nothing was changed.

@@ -41,7 +41,7 @@
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                 <ui:ProgressRing Width="20" Height="20" Margin="0,0,12,0" IsIndeterminate="True" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
                 <ui:ToggleSwitch Margin="0,0,16,0" Content="Details" IsChecked="{Binding IsDetailsOpen}" ToolTip="Show the selected app's details (or double-click a row)" />
-                <ui:Button Command="{Binding RefreshCommand}" Content="Rescan" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Read the list of installed apps again (from the registry, the Store and winget). Sizes are measured in the background." />
+                <ui:Button Command="{Binding RefreshCommand}" Content="Rescan" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Read the list of installed apps again (from Windows, the Store and winget). Sizes are measured in the background." />
             </StackPanel>
         </Grid>
 

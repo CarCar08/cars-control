@@ -11,7 +11,7 @@ Settings has a list of sections on the left and one section at a time on the rig
 * **Theme**: dark, light, or follow Windows.
 * **Text size**: Normal, Large (125%) or Larger (150%). Text, icons and buttons in every C.A.R.S. window grow together; other apps and Windows stay as they are.
 * **Background**: translucent (the wallpaper shows through, the Windows 11 *Mica* look) or solid.
-* **Accent color**: the C.A.R.S. teal, your Windows accent, or a custom color. Changes apply immediately.
+* **Accent color**: C.A.R.S. teal, C.A.R.S. blue (#3D8BFF, matching C.A.R.S. Glance), your Windows accent, or a custom color. Changes apply immediately.
 
 ## Scheduled maintenance
 
@@ -28,6 +28,16 @@ Run updates and cleanup on a schedule, by default **Sunday at 03:00**. It runs *
 * **Ask for admin once at sign-in** so no prompt ever appears mid-game; **Approve now** does it right away.
 * **Also count as games** / **Never count as games**: programs by name, for anything the automatic detection gets wrong. (Always-on Steam tools such as Wallpaper Engine are already excluded.)
 * Salad, notifications and your power plan are left alone. See [Automation](automation.md#gaming-mode).
+
+## Notifications on this PC
+
+**Settings › Notifications › How chatty** decides how many pop-ups C.A.R.S. shows:
+
+* **Normal** (default): one summary a day, the first time you're at the PC after **Daily summary after** (09:00). It lists what's waiting (updates ready, admin items, what maintenance did, a new C.A.R.S. version) and has **Review** and, if needed, **Approve** buttons. Later changes replace earlier ones, so it always describes how things are now.
+* **Quiet**: only things that need you right now (the restart countdown, "safe to unplug"). Everything else waits on **Home** and **Refresh** until you look.
+* **Everything**: each notification as it happens. During quiet hours or a game they wait and arrive as one summary.
+
+**Quiet hours** (below, in the phone section) also hold desktop notifications. Banners inside the app close themselves a few seconds after a success; warnings and errors stay until you close them. Admin work still takes one prompt: scheduled maintenance queues it and **Approve** runs everything at once.
 
 ## Phone alerts
 

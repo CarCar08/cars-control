@@ -45,10 +45,13 @@ public sealed class MaintenanceService
     /// <summary>Admin items are waiting and you're back (phone alerts listen).</summary>
     public event Action<int>? ApprovalsWaiting;
 
+    private readonly ToastCenter _toasts;
+
     public MaintenanceService(AppSettings settings, UpdateCenter center, UpdateRunner updates, CleanupRunner cleanup,
-        ApprovalQueue queue, CarsDb db, GameMode game, AttentionService attention)
+        ApprovalQueue queue, CarsDb db, GameMode game, AttentionService attention, ToastCenter toasts)
     {
         _attention = attention;
+        _toasts = toasts;
         _settings = settings;
         _center = center;
         _updates = updates;
@@ -126,12 +129,16 @@ public sealed class MaintenanceService
     {
         try
         {
+            if (_queue.Count == 0) _toasts.Withdraw(CarsControl.Core.Alerts.ToastKind.Approvals);
             // You're back: one toast per set of waiting admin items.
             if (_queue.Count > 0 && !IsRunning && !_game.IsOn && UserIdle.Current < TimeSpan.FromMinutes(1)
                 && _queue.Signature != _toastedSignature)
             {
                 _toastedSignature = _queue.Signature;
-                Notifier.ApprovalsWaiting(_queue.Count, _queue.Describe());
+                var n = _queue.Count;
+                var what = _queue.Describe();
+                _toasts.Post(new(CarsControl.Core.Alerts.ToastKind.Approvals, n == 1 ? "1 admin item is waiting" : $"{n} admin items are waiting", $"{what} from scheduled maintenance. Approve once to run them.", "home", DateTime.Now),
+                    () => Notifier.ApprovalsWaiting(n, what));
                 ApprovalsWaiting?.Invoke(_queue.Count);
             }
 
@@ -224,7 +231,9 @@ public sealed class MaintenanceService
         var summary = MaintenanceSchedule.Describe(State);
         _db.AddHistory(new HistoryEntry(0, State.LastRun.Value, DateTime.Now, "maintenance", "maintenance", origin, "Maintenance", null, null,
             false, failed > 0 ? "Failed" : "Succeeded", 0, summary, null));
-        if (unattended) Notifier.MaintenanceDone(origin, summary);
+        if (unattended)
+            _toasts.Post(new(CarsControl.Core.Alerts.ToastKind.Maintenance, $"{origin} finished", summary, "history", DateTime.Now),
+                () => Notifier.MaintenanceDone(origin, summary));
         UpdateAttention();
         Changed?.Invoke();
         Finished?.Invoke(State);

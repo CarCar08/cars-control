@@ -30,6 +30,9 @@ Each row shows the app (with its icon), the old and new version and a **What's n
 * Failures are explained in plain English ("the installer is in use: close the app and try again") with the raw output one click away.
   Every failed row offers **Skip this version**. When Windows wants admin rights for a Microsoft Store app, the row offers
   **Update in Microsoft Store** instead.
+* An app whose update has failed **three times in a row** for the same version is left alone by scheduled maintenance, and its row
+  starts unticked with the reason and the date it will be tried again (a newer version, or after 14 days). Tick it to try now.
+* If winget cannot open its app catalog, C.A.R.S. runs `winget source update` (no admin needed) and tries again once.
 * After a run, the banner counts what **failed** apart from what **didn't change** (the installer said it worked, but the
   version is the same).
 

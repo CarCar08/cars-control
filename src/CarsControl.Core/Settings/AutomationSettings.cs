@@ -48,6 +48,30 @@ public sealed class GamingSettings
     public List<string> IgnoredPrograms { get; set; } = [];
 }
 
+/// <summary>How many desktop notifications (Windows toasts) C.A.R.S. shows. Quiet hours come from the phone-alert
+/// settings, so there is one window to set, not two.</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
+public enum ChatLevel
+{
+    /// <summary>Only things that need you right now (a restart countdown, "safe to unplug"). Home still lists the rest.</summary>
+    Quiet,
+
+    /// <summary>One summary a day: updates ready, admin items waiting, maintenance results, a new C.A.R.S. version.</summary>
+    Normal,
+
+    /// <summary>Each one as it happens, except during quiet hours or a game (those wait and arrive together).</summary>
+    Everything,
+}
+
+/// <summary>Desktop notification choices (Settings › Notifications).</summary>
+public sealed class NotifySettings
+{
+    public ChatLevel Level { get; set; } = ChatLevel.Normal;
+
+    /// <summary>When the daily summary may first appear (Normal): not before this time of day.</summary>
+    public string DigestTime { get; set; } = "09:00";
+}
+
 /// <summary>Phone alerts through ntfy. The topic is the only key to your alerts, so it's random.</summary>
 public sealed class AlertSettings
 {

@@ -9,7 +9,7 @@ using CarsControl.Core.Settings;
 namespace CarsControl.App.Services;
 
 /// <summary>
-/// Phone alerts through ntfy (Settings › Phone alerts). Watches for: scheduled maintenance results and
+/// Phone alerts through ntfy (Settings › Notifications). Watches for: scheduled maintenance results and
 /// failures, admin items waiting, low disk space, a drive filling fast, blue screens and unexpected
 /// shutdowns (System event log), drive health (filled in when health monitoring arrives), and a weekly
 /// "updates waiting" digest. Each kind is sent at most once a day per drive/event; during quiet hours

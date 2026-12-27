@@ -6,7 +6,7 @@ Everything C.A.R.S. does in the background is listed here, with how to turn each
 |---|---|---|
 | [Scheduled maintenance](#scheduled-maintenance) | On, Sunday 03:00 | Settings › Scheduled maintenance |
 | [Gaming mode](#gaming-mode) | Automatic | Settings › Gaming mode |
-| [Phone alerts](#phone-alerts) | Off (you set a topic) | Settings › Phone alerts |
+| [Phone alerts](#phone-alerts) | Off (you set a topic) | Settings › Notifications |
 | [Restart when I'm away](#restart-when-im-away) | Off | Health › Overview |
 | [Backups](backup.md#backups) | Only the ones you create | Backup & sync › Backups |
 | [Setup sync and status sharing](backup.md#your-setup) | Off | Backup & sync › Your setup |

@@ -29,6 +29,7 @@ public sealed class CarsSettings
     public MaintenanceSettings Maintenance { get; set; } = new();
     public GamingSettings Gaming { get; set; } = new();
     public AlertSettings Alerts { get; set; } = new();
+    public NotifySettings Notify { get; set; } = new();
     public PaletteSettings Palette { get; set; } = new();
     public UpdateSettings Updates { get; set; } = new();
     public RestartSettings Restart { get; set; } = new();
@@ -75,7 +76,7 @@ public enum ThemeChoice { Dark, Light, System }
 public enum BackdropChoice { Translucent, Solid }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum AccentChoice { Cars, Windows, Custom }
+public enum AccentChoice { Cars, Windows, Custom, Blue }
 
 /// <summary>
 /// Choices that depend on what's going on with a particular PC. On a fresh install everything is off;
@@ -101,6 +102,7 @@ public sealed class ProfileSettings
 public static class Defaults
 {
     public const string CarsTeal = "#18A08C";
+    public const string CarsBlue = "#3D8BFF";
 
     /// <summary>What a fresh install protects: things Windows, drivers and C.A.R.S. itself depend on.
     /// Your own must-keep apps (VPN, password manager, …) are added in Settings or right-click › Protect.</summary>

@@ -31,6 +31,9 @@ public static class BugReport
     public static string Clean(string text) => IssueReport.Sanitize(text, Environment.UserName, Environment.MachineName,
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
+    /// <summary>"Suggest a feature": opens the project's feature-request form. Nothing is pre-filled and nothing is sent.</summary>
+    public static void OpenFeatureRequest() => Platform.OpenUri(ProjectUrl + "/issues/new?template=feature_request.yml");
+
     /// <summary>Opens the pre-filled bug form. <paramref name="error"/> comes from the error message's "Report it".</summary>
     public static void Open(bool helperConnected, Exception? error = null)
     {

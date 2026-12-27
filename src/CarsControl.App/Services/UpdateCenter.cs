@@ -69,9 +69,12 @@ public sealed class UpdateCenter
     /// <summary>Raised on the UI thread whenever any source's results or checking state change.</summary>
     public event Action? Changed;
 
-    public UpdateCenter(InventoryStore inventory, CarsDb db, AppSettings settings, GameMode game)
+    private readonly ToastCenter _toasts;
+
+    public UpdateCenter(InventoryStore inventory, CarsDb db, AppSettings settings, GameMode game, ToastCenter toasts)
     {
         _inventory = inventory;
+        _toasts = toasts;
         _db = db;
         _settings = settings;
         _game = game;
@@ -304,9 +307,12 @@ public sealed class UpdateCenter
     {
         var items = Found.Where(i => !i.IsDriver).ToList();
         var signature = string.Join("|", items.Select(i => $"{i.Key}@{i.AvailableVersion}").OrderBy(s => s));
+        if (items.Count == 0) _toasts.Withdraw(CarsControl.Core.Alerts.ToastKind.Updates);
         if (items.Count == 0 || signature == _settings.LastNotified) return;
         _settings.LastNotified = signature;
         var detail = string.Join(", ", items.Take(3).Select(i => i.Title)) + (items.Count > 3 ? $" and {items.Count - 3} more" : "");
-        Notifier.UpdatesReady(items.Count, detail, items.Count(i => i.NeedsAdmin));
+        var admin = items.Count(i => i.NeedsAdmin);
+        _toasts.Post(new(CarsControl.Core.Alerts.ToastKind.Updates, items.Count == 1 ? "1 update ready" : $"{items.Count} updates ready", detail + (admin > 0 ? $". {admin} need admin: you will be asked once." : ""), "refresh", DateTime.Now),
+            () => Notifier.UpdatesReady(items.Count, detail, admin));
     }
 }

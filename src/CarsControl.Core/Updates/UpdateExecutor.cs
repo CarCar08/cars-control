@@ -131,7 +131,7 @@ public sealed class UpdateExecutor(IHelperChannel helper)
         var args = WingetCli.UpgradeArgs(id, null, logPath);
         if (DryRun) return new(OpStatus.DryRun, HelperOperations.Describe(winget, args), false);
 
-        var (outcome, raw) = await WingetCli.RunAsync(winget, args, onLine, ct);
+        var (outcome, raw) = await WingetCli.RunRepairingSourceAsync(winget, args, onLine, ct);
         var status = outcome.Ok ? OpStatus.Succeeded : outcome.Failure == WingetFailure.NotFoundForAccount ? OpStatus.NotFound : OpStatus.Failed;
         return new(status, outcome.Message, false, raw.ExitCode, outcome.RebootRequired, LogPath: logPath);
     }

@@ -84,10 +84,10 @@
                         <TextBlock VerticalAlignment="Center" Text="Gaming mode" />
                     </StackPanel>
                 </ListBoxItem>
-                <ListBoxItem AutomationProperties.Name="Phone alerts" Tag="Alerts">
+                <ListBoxItem AutomationProperties.Name="Notifications" Tag="Alerts">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Margin="0,0,10,0" FontSize="16" Symbol="Send24" />
-                        <TextBlock VerticalAlignment="Center" Text="Phone alerts" />
+                        <TextBlock VerticalAlignment="Center" Text="Notifications" />
                     </StackPanel>
                 </ListBoxItem>
                 <ListBoxItem AutomationProperties.Name="Health" Tag="Health">
@@ -319,7 +319,24 @@
             </StackPanel>
 
             <StackPanel x:Name="PanelAlerts" Visibility="Collapsed">
-                <StackPanel Margin="0,0,0,10" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Phone alerts" /><ctl:HelpButton Topic="settings-alerts" /></StackPanel>
+                <StackPanel Margin="0,0,0,10" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Notifications" /><ctl:HelpButton Topic="settings-alerts" /></StackPanel>
+                <ui:Card Margin="0,0,0,16" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Notifications on this PC" />
+                        <TextBlock Style="{StaticResource Subtle}" Text="How chatty should C.A.R.S. be? Quiet hours (set further down) apply here too." TextWrapping="Wrap" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <StackPanel Margin="0,0,24,6" Orientation="Horizontal">
+                            <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" Text="How chatty" />
+                            <ComboBox Width="140" AutomationProperties.Name="How chatty" ItemsSource="{Binding NotifyLevels}" SelectedItem="{Binding NotifyLevel}" ToolTip="Quiet: only urgent things. Normal: one summary a day. Everything: each one as it happens." />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,6" Orientation="Horizontal">
+                            <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" Text="Daily summary after" />
+                            <ComboBox Width="100" AutomationProperties.Name="Daily summary time" ItemsSource="{Binding MaintenanceTimes}" SelectedItem="{Binding NotifyDigestTime}" ToolTip="With Normal, the summary appears the first time you're at the PC after this time (never during a game or quiet hours)." />
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Margin="0,8,0,0" Style="{StaticResource Subtle}" Text="{Binding NotifyLevelHelp}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:Card>
                 <ui:Card Margin="0,0,0,16" Padding="16,12">
                     <StackPanel>
                         <Grid>
@@ -393,7 +410,7 @@
                         <CheckBox Margin="0,2" Content="A weekly reminder when updates have been waiting for a week" IsChecked="{Binding AlertDigest}"  ToolTip="GB free (and under 10% of the drive)"/>
 
                         <WrapPanel Margin="0,12,0,0">
-                            <CheckBox Margin="0,0,10,6" VerticalAlignment="Center" Content="Quiet hours from" IsChecked="{Binding AlertQuiet}"  ToolTip="(held and sent when they end; drive health and a nearly full drive still come through)"/>
+                            <CheckBox Margin="0,0,10,6" VerticalAlignment="Center" Content="Quiet hours (notifications and phone) from" IsChecked="{Binding AlertQuiet}"  ToolTip="(held and sent when they end; drive health and a nearly full drive still come through)"/>
                             <ComboBox Width="100" Margin="0,0,8,6" AutomationProperties.Name="Quiet hours start" ItemsSource="{Binding MaintenanceTimes}" SelectedItem="{Binding AlertQuietFrom}"  ToolTip="Hold noncritical phone notifications from this hour until the end of quiet hours."/>
                             <TextBlock Margin="0,0,8,6" VerticalAlignment="Center" Text="to" />
                             <ComboBox Width="100" Margin="0,0,10,6" AutomationProperties.Name="Quiet hours end" ItemsSource="{Binding MaintenanceTimes}" SelectedItem="{Binding AlertQuietTo}"  ToolTip="Release held noncritical phone notifications at this hour; critical drive-health warnings are not held."/>
@@ -648,6 +665,7 @@
                             <ui:Button Margin="0,0,8,0" Command="{Binding OpenProjectCommand}" Content="Project page" Icon="{ui:SymbolIcon Open24}"  ToolTip="Open the C.A.R.S. Control repository in your browser; access to the private repository requires your GitHub account."/>
                             <ui:Button Margin="0,0,8,0" Command="{Binding OpenLicensesCommand}" Content="Licenses" Icon="{ui:SymbolIcon Certificate24}" ToolTip="C.A.R.S. is MIT-licensed; this lists the open-source components it includes and their licences." />
                             <ui:Button Margin="0,0,8,0" Command="{Binding OpenIssuesCommand}" Content="Report a problem" Icon="{ui:SymbolIcon Bug24}"  ToolTip="Opens a bug report in your browser with the version, Windows build and .NET version filled in (no names or paths). You read and edit it; nothing is sent unless you submit it on GitHub."/>
+                            <ui:Button Margin="0,0,8,0" Command="{Binding SuggestFeatureCommand}" Content="Suggest a feature" Icon="{ui:SymbolIcon Lightbulb24}" ToolTip="Opens the feature-request form in your browser. Nothing is filled in or sent for you; you read it and decide." />
                             <ui:Button Margin="0,0,8,0" Command="{Binding CopyDiagnosticsCommand}" Content="Copy diagnostics" Icon="{ui:SymbolIcon Copy24}"  ToolTip="Copy the application version, Windows build and runtime version; no app names or file paths are included."/>
                             <ui:Button Command="{Binding RunFirstRunCommand}" Content="Run the first-time setup again" Icon="{ui:SymbolIcon Wand24}"  ToolTip="Review this PC profile and optional features again. Choices are staged until the final review."/>
                         </StackPanel>

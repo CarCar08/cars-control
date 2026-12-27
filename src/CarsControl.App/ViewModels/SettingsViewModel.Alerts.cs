@@ -10,7 +10,7 @@ using QRCoder;
 
 namespace CarsControl.App.ViewModels;
 
-/// <summary>Settings › Phone alerts (ntfy).</summary>
+/// <summary>Settings › Notifications (ntfy).</summary>
 public sealed partial class SettingsViewModel
 {
     private AlertService _alerts = null!;
@@ -37,6 +37,18 @@ public sealed partial class SettingsViewModel
     [ObservableProperty] private double _alertFillingFastGb;
     [ObservableProperty] private bool _alertDigest;
     [ObservableProperty] private string? _alertStatus;
+
+    public IReadOnlyList<string> NotifyLevels { get; } = ["Quiet", "Normal", "Everything"];
+    [ObservableProperty] private string _notifyLevel = "Normal";
+    [ObservableProperty] private string _notifyDigestTime = "09:00";
+
+    /// <summary>One sentence about what the chosen level does, shown under the choice.</summary>
+    public string NotifyLevelHelp => NotifyLevel switch
+    {
+        "Quiet" => "Only things that need you right now, like a restart countdown. Updates, admin items and maintenance results are on Home and Refresh when you look.",
+        "Everything" => "Each notification as it happens. During quiet hours or a game they wait and arrive as one summary.",
+        _ => "One summary a day, after the time below: updates ready, admin items waiting, what maintenance did. Urgent things still show at once.",
+    };
 
     private void InitAlerts(AlertService alerts)
     {
@@ -68,6 +80,9 @@ public sealed partial class SettingsViewModel
         AlertDigest = a.WeeklyDigest;
         AlertStatus = _alerts.LastResult;
         AlertQr = Qr(a.Server, a.Topic);
+        var n = _settings.Store.Current.Notify;
+        NotifyLevel = n.Level.ToString();
+        NotifyDigestTime = Normalize(n.DigestTime, "09:00");
     }
 
     private string Normalize(string? time, string fallback)
@@ -75,6 +90,17 @@ public sealed partial class SettingsViewModel
         var t = Core.Maintenance.MaintenanceSchedule.TryParseTime(time, out var ts) ? $"{ts.Hours:00}:{ts.Minutes:00}" : fallback;
         if (!MaintenanceTimes.Contains(t)) MaintenanceTimes.Add(t);
         return t;
+    }
+
+    partial void OnNotifyLevelChanged(string value)
+    {
+        OnPropertyChanged(nameof(NotifyLevelHelp));
+        if (Enum.TryParse<ChatLevel>(value, out var level) && !_loading) _settings.Store.Update(s => s.Notify.Level = level);
+    }
+
+    partial void OnNotifyDigestTimeChanged(string value)
+    {
+        if (value is not null && !_loading) _settings.Store.Update(s => s.Notify.DigestTime = value);
     }
 
     partial void OnAlertsEnabledChanged(bool value)

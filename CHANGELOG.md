@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0 — fewer pop-ups and apps that keep failing (2026-12-26)
+
+**Updates**
+- An update that fails three times in a row for the same version is no longer retried by nightly maintenance. Its row on Refresh
+  is unticked and says why and when it will be tried again (a newer version, or after 14 days). Tick it to try now.
+- If winget cannot open its own app catalog, C.A.R.S. refreshes it (`winget source update`, no admin needed) and tries once more.
+
+**Fewer pop-ups**
+- New **Settings › Notifications › How chatty** choice. **Normal** (default) turns the separate toasts into one summary a
+  day (after 09:00, never during a game or quiet hours); **Quiet** keeps only urgent ones; **Everything** is the old behaviour.
+- Quiet hours now hold desktop notifications as well as phone alerts. The "Phone alerts" page is renamed **Notifications**.
+
+**Easier to read and to reach**
+- New accent color choice **C.A.R.S. blue** (Settings › Appearance), matching the blue of the other C.A.R.S. apps. The default is unchanged.
+- Plainer wording where a tooltip said "registry" or "policy", and "nothing here" lines on empty lists (Health › Crashes, Apps › Startup).
+- Settings › About & updates has a **Suggest a feature** button next to **Report a problem**. It opens a form in your browser; nothing is sent for you.
+
 ## 1.1.3 — clearer update results and a text size setting (2026-12-18)
 
 **Fixes**

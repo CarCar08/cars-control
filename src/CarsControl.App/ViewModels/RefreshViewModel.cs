@@ -216,6 +216,11 @@ public sealed partial class RefreshViewModel : ObservableObject
         var id = Id(c);
         if (_vms.TryGetValue(id, out var existing)) return existing;
         var vm = new UpdateItemViewModel(c);
+        if (RepeatFailures.Find(_db, c, DateTime.Now) is { } held)
+        {
+            vm.IsSelected = false;
+            vm.StatusText = held.Explain();
+        }
         vm.PropertyChanged += OnItemPropertyChanged;
         return _vms[id] = vm;
     }

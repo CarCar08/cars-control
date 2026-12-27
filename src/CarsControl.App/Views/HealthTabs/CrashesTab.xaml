@@ -28,6 +28,7 @@
 
             <!--  blue screens  -->
             <StackPanel Margin="0,0,0,8" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Blue screens" /><ctl:HelpButton Topic="health-crashes" /></StackPanel>
+            <TextBlock Margin="0,0,0,6" Style="{StaticResource Subtle}" Text="No blue screens recorded. That's what you want to see." Visibility="{Binding BlueScreens.Count, Converter={StaticResource ZeroToVisible}}" />
             <ItemsControl ItemsSource="{Binding BlueScreens}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -74,6 +75,7 @@
             <!--  restarts without a clean shutdown  -->
             <StackPanel Margin="0,6,0,8" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Stopped without shutting down" /><ctl:HelpButton Topic="health-unsafe-shutdowns" /></StackPanel>
             <TextBlock Margin="0,0,0,6" Style="{StaticResource Subtle}" Text="Power cuts, a held power button, or a freeze you had to restart out of (no blue screen was recorded)." TextTrimming="None" TextWrapping="Wrap" />
+            <TextBlock Margin="0,0,0,6" Style="{StaticResource Subtle}" Text="None recorded." Visibility="{Binding ShutdownTimes.Count, Converter={StaticResource ZeroToVisible}}" />
             <ItemsControl ItemsSource="{Binding ShutdownTimes}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -84,6 +86,7 @@
 
             <!--  app crashes  -->
             <TextBlock Margin="0,18,0,8" Style="{StaticResource SectionTitle}" Text="Apps that crashed or hung (last 6 weeks)" />
+            <TextBlock Margin="0,0,0,6" Style="{StaticResource Subtle}" Text="No app crashed or hung in that time." Visibility="{Binding AppCrashList.Count, Converter={StaticResource ZeroToVisible}}" />
             <ItemsControl ItemsSource="{Binding AppCrashList}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

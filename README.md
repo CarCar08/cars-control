@@ -6,7 +6,27 @@
 
 > Windows 10 (2004 or newer) and Windows 11, 64-bit. Free and open source (MIT). Not code-signed yet (see [Install](#install)). A macOS version is planned.
 
+## Why C.A.R.S. Control?
+
+Most PC tools make you pick: powerful but risky, or safe but shallow. This one tries to be both, and it explains itself.
+
+| | |
+|---|---|
+| **It explains everything** | Every switch says what it changes, why you might want it and how sure we are it helps (documented, measured, depends on your PC, or just taste). |
+| **Everything undoes** | Privacy and tuning switches remember the original value; removed leftovers are quarantined for 30 days; cleanup uses the Recycle Bin. |
+| **It never weakens your security** | Defender, SmartScreen, the firewall and UAC are off limits, on purpose: nothing here switches them off. |
+| **It runs as you** | No service, no always-on admin process. Admin work goes through a small helper, with one prompt, and never while you're away. |
+| **No telemetry, no accounts** | Nothing is sent anywhere except the few connections listed in [docs/security.md](docs/security.md#7-what-it-connects-to). |
+| **One place for many chores** | Updates (winget, Windows Update, Store, pip, npm), uninstalls with leftover cleanup, storage, startup, health and backups. |
+| **Calm by default** | One summary a day instead of a stream of pop-ups, quiet hours, and nothing heavy while you're gaming. |
+
+Free and open source. Built by one person who uses it every day; bug reports and ideas are welcome.
+
 ## Install
+
+**With winget:** `winget install CarCar08.CarsControl`. It runs the same installer as the steps below, and the app keeps itself up to date afterwards.
+
+**Or by hand:**
 
 1. Download **`CarsControl-Setup-<version>.exe`** (and `SHA256SUMS.txt`) from the **[Releases page](https://github.com/CarCar08/cars-control/releases)**.
 2. Double-click it **as yourself** (not "Run as administrator"). Windows SmartScreen will say **"Windows protected your PC"** because the installer isn't signed yet: click **More info › Run anyway**. You can first check the download: `(Get-FileHash .\CarsControl-Setup-<version>.exe).Hash` must match the line in `SHA256SUMS.txt`.
@@ -85,7 +105,7 @@ Every operation, what it validates, everything the app connects to and what it s
 | **[Security](docs/security.md)** | The design, every helper operation, every connection, honest limits. |
 | **[Building](docs/building.md)** | Build from source, layout, tests, the release pipeline. |
 | **[Testing](docs/testing.md)** | The test suite and the screen-capture and keyboard audit tools. |
-| **[Reporting a problem](docs/install.md#11-faq)** | In the app: **Settings › About & updates › Report a problem** (or **Report it** on an error message) opens a pre-filled bug report you review before sending. Security problems: [privately](SECURITY.md). |
+| **[Reporting a problem](docs/install.md#11-faq)** | In the app: **Settings › About & updates › Report a problem** (or **Report it** on an error message) opens a pre-filled bug report you review before sending; **Suggest a feature** opens the idea form. Security problems: [privately](SECURITY.md). |
 | **[Contributing](CONTRIBUTING.md)** · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) | |
 
 ## Development

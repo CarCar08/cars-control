@@ -36,7 +36,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     // ---- Appearance ----
     public IReadOnlyList<Choice<ThemeChoice>> ThemeOptions { get; } = [new(ThemeChoice.Dark, "Dark"), new(ThemeChoice.Light, "Light"), new(ThemeChoice.System, "Same as Windows")];
     public IReadOnlyList<Choice<BackdropChoice>> BackdropOptions { get; } = [new(BackdropChoice.Translucent, "Translucent (wallpaper shows through)"), new(BackdropChoice.Solid, "Solid")];
-    public IReadOnlyList<Choice<AccentChoice>> AccentOptions { get; } = [new(AccentChoice.Cars, "C.A.R.S. teal"), new(AccentChoice.Windows, "Windows accent color"), new(AccentChoice.Custom, "Custom")];
+    public IReadOnlyList<Choice<AccentChoice>> AccentOptions { get; } = [new(AccentChoice.Cars, "C.A.R.S. teal"), new(AccentChoice.Blue, "C.A.R.S. blue"), new(AccentChoice.Windows, "Windows accent color"), new(AccentChoice.Custom, "Custom")];
 
     [ObservableProperty] private Choice<ThemeChoice>? _theme;
     [ObservableProperty] private Choice<BackdropChoice>? _backdrop;

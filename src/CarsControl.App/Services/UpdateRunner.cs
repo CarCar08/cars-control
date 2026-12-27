@@ -95,6 +95,12 @@ public sealed class UpdateRunner(HelperClient helper, CarsDb db, UpdateCenter ce
                 skippedOpen.Add((broken, "Skipped — winget's catalog entry for this version is broken; waiting for a newer one"));
                 work.Remove(broken);
             }
+        if (options.Unattended)
+            foreach (var held in work.Where(i => RepeatFailures.Find(db, i, DateTime.Now) is not null).ToList())
+            {
+                skippedOpen.Add((held, "Skipped — it has failed several times in a row; waiting for a newer version"));
+                work.Remove(held);
+            }
         if (!options.DryRun)
         {
             var open = work

@@ -22,7 +22,7 @@ public static class AlertPolicy
 
     public static bool SendNow(Alert alert, AlertSettings s, DateTime now) => alert.Critical || !InQuietHours(s, now);
 
-    /// <summary>Whether the event's switch in Settings › Phone alerts is on.</summary>
+    /// <summary>Whether the event's switch in Settings › Notifications is on.</summary>
     public static bool Wanted(Alert alert, AlertSettings s) => alert.Kind switch
     {
         "test" => true,

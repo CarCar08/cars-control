@@ -100,6 +100,9 @@ public sealed partial class SettingsViewModel
     [RelayCommand]
     private void OpenIssues() => BugReport.Open(_helper.IsConnected);
 
+    [RelayCommand]
+    private void SuggestFeature() => BugReport.OpenFeatureRequest();
+
     /// <summary>What a bug report needs, with nothing personal in it (no user name, no paths outside the app).</summary>
     [RelayCommand]
     private void CopyDiagnostics()

@@ -70,12 +70,17 @@
 
             <StackPanel Margin="0,4,0,6" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Apps" /><ctl:HelpButton Topic="apps-startup" /></StackPanel>
             <ui:Card Margin="0,0,0,12" Padding="16,4">
+            <StackPanel>
+                <TextBlock Margin="0,8" Style="{StaticResource Subtle}" Text="Nothing to show here." Visibility="{Binding Apps.Count, Converter={StaticResource ZeroToVisible}}" />
                 <ItemsControl ItemTemplate="{StaticResource StartupRow}" ItemsSource="{Binding Apps}" />
+            </StackPanel>
             </ui:Card>
 
             <StackPanel Margin="0,4,0,2" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Services" /><ctl:HelpButton Topic="apps-services" /></StackPanel>
             <TextBlock Margin="0,0,0,6" Style="{StaticResource Subtle}" Text="Background programs that aren't from Microsoft. “Off” means they start only when something needs them, which is safe; right-click one to disable it completely." TextTrimming="None" TextWrapping="Wrap" />
             <ui:Card Margin="0,0,0,12" Padding="16,4">
+            <StackPanel>
+                <TextBlock Margin="0,8" Style="{StaticResource Subtle}" Text="Nothing to show here." Visibility="{Binding Services.Count, Converter={StaticResource ZeroToVisible}}" />
                 <ItemsControl ItemTemplate="{StaticResource StartupRow}" ItemsSource="{Binding Services}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
@@ -89,11 +94,15 @@
                         </Style>
                     </ItemsControl.ItemContainerStyle>
                 </ItemsControl>
+            </StackPanel>
             </ui:Card>
 
             <StackPanel Margin="0,4,0,6" Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="Scheduled tasks" /><ctl:HelpButton Topic="apps-tasks" /></StackPanel>
             <ui:Card Margin="0,0,0,12" Padding="16,4">
+            <StackPanel>
+                <TextBlock Margin="0,8" Style="{StaticResource Subtle}" Text="Nothing to show here." Visibility="{Binding Tasks.Count, Converter={StaticResource ZeroToVisible}}" />
                 <ItemsControl ItemTemplate="{StaticResource StartupRow}" ItemsSource="{Binding Tasks}" />
+            </StackPanel>
             </ui:Card>
         </StackPanel>
     </ScrollViewer>

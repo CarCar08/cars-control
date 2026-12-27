@@ -186,7 +186,7 @@ public static class AppearanceService
             ApplicationAccentColorManager.ApplySystemAccent();
             return;
         }
-        var hex = s.Accent == AccentChoice.Custom ? s.CustomAccent : Defaults.CarsTeal;
+        var hex = s.Accent switch { AccentChoice.Custom => s.CustomAccent, AccentChoice.Blue => Defaults.CarsBlue, _ => Defaults.CarsTeal };
         if (!TryParse(hex, out var color)) TryParse(Defaults.CarsTeal, out color);
         ApplicationAccentColorManager.Apply(color, theme);
     }

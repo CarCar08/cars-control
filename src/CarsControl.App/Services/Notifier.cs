@@ -85,6 +85,17 @@ public static class Notifier
             .AddButton(new ToastButtonDismiss("OK")));
     }
 
+    /// <summary>The daily summary: one toast for everything that waited (Settings › Notifications).</summary>
+    public static void Digest(CarsControl.Core.Alerts.DigestText text)
+    {
+        var toast = new ToastContentBuilder().AddArgument("page", text.Page).AddText(text.Title);
+        foreach (var line in text.Lines) toast.AddText(line);
+        toast.AddButton(new ToastButton().SetContent("Review").AddArgument("page", text.Page));
+        if (text.CanApprove) toast.AddButton(new ToastButton().SetContent("Approve").AddArgument("action", "approve"));
+        toast.AddButton(new ToastButtonDismiss("Later"));
+        Show(toast);
+    }
+
     private static void Show(ToastContentBuilder toast)
     {
         try

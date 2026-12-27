@@ -158,6 +158,7 @@ public partial class App : Application
         Services.GetRequiredService<GameWatcher>().Start();
         Services.GetRequiredService<SelfUpdateService>().Start();
         Services.GetRequiredService<AlertService>().Start();
+        Services.GetRequiredService<ToastCenter>().Start();
         Services.GetRequiredService<HealthWatcher>().Start();
         Services.GetRequiredService<SyncService>().Start();
         Services.GetRequiredService<BackupService>().Start();
@@ -264,6 +265,7 @@ public partial class App : Application
         sc.AddSingleton<AttentionService>();
         sc.AddSingleton<ApprovalQueue>();
         sc.AddSingleton<GameMode>();
+        sc.AddSingleton<ToastCenter>();
         sc.AddSingleton<MaintenanceService>();
         sc.AddSingleton<GameWatcher>();
         sc.AddSingleton<GamingEffects>();

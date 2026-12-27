@@ -73,6 +73,20 @@ public static partial class WingetCli
         return (WingetErrorMap.Interpret(raw.ExitCode, raw.Lines), raw);
     }
 
+    /// <summary>Like <see cref="RunAsync"/>, but when winget's catalog itself is the problem it refreshes the catalog once
+    /// (`winget source update`, no admin needed) and tries again, so a damaged catalog fixes itself instead of failing every night.</summary>
+    public static async Task<(WingetOutcome Outcome, ProcessResult Raw)> RunRepairingSourceAsync(string wingetPath, IReadOnlyList<string> args, Action<string>? onLine, CancellationToken ct)
+    {
+        var first = await RunAsync(wingetPath, args, onLine, ct);
+        if (first.Outcome.Ok || !WingetErrorMap.IsSourceProblem(first.Raw.ExitCode, first.Raw.Lines)) return first;
+        onLine?.Invoke("winget's catalog looks damaged — refreshing it (winget source update), then trying once more.");
+        var fix = await ProcessRunner.RunAsync(wingetPath, SourceUpdateArgs, onLine, TimeSpan.FromMinutes(5), ct);
+        if (fix.ExitCode != 0) return first;
+        return await RunAsync(wingetPath, args, onLine, ct);
+    }
+
+    public static readonly IReadOnlyList<string> SourceUpdateArgs = ["source", "update", "--disable-interactivity"];
+
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._+\-]*$")]
     private static partial Regex IdPattern();
 

@@ -102,7 +102,7 @@
                                                         Visibility="Hidden"
                                                         Content="Windows default"
                                                         FontSize="12"
-                                                        ToolTip="Remove C.A.R.S.'s change and any policy: back to how Windows ships" />
+                                                        ToolTip="Remove C.A.R.S.'s change and any Windows rule that sets it: back to how Windows ships" />
                                                     <ui:ToggleSwitch AutomationProperties.Name="{Binding Title}" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" ToolTip="On: the privacy-friendly setting is applied. Off: puts back exactly what was there before." />
                                                 </StackPanel>
                                             </Grid>

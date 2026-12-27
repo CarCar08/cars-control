@@ -404,7 +404,7 @@ public sealed class PaletteService(IServiceProvider services, AppSettings settin
             ("Appearance", "Appearance", "theme dark light accent color background translucent solid"),
             ("Maintenance", "Scheduled maintenance", "schedule days time idle automatic updates cleanup"),
             ("Gaming", "Gaming mode settings", "games game detection pause windows update indexing standby memory"),
-            ("Alerts", "Phone alerts", "ntfy notifications phone iphone quiet hours topic"),
+            ("Alerts", "Notifications and phone alerts", "notifications popups toast chatty quiet hours digest summary ntfy phone iphone topic"),
             ("Health", "Health settings", "temperature limit hot cpu gpu sensors restore point safety net"),
             ("Palette", "Command palette", "shortcut hotkey keyboard ctrl"),
             ("Background", "Background work", "tray check interval start with windows startup"),

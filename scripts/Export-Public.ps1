@@ -27,7 +27,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $private = @('AGENTS.md', 'CLAUDE.md', 'docs/my-setup.md', 'docs/dev/STATUS.md', 'docs/dev/RELEASE-READINESS.md', 'docs/dev/public-scan-patterns.txt')
 
 # The Mac app stays private until its first release (its fixtures in shared/ are public: the Windows tests read them).
-$privateFolders = @('macos/')
+$privateFolders = @('macos/', 'docs/dev/launch/') # launch drafts stay private
 $private += @('scripts/mac.sh', '.github/workflows/macos.yml')
 
 # The Desk controls companion (CarsDesk) stays private until its own release: its projects, tests and guide are left out, and

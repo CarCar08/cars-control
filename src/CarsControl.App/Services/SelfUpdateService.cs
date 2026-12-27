@@ -28,11 +28,14 @@ public sealed class SelfUpdateService
     private readonly DispatcherTimer _timer = new();
     private string? _downloadedPath;
 
-    public SelfUpdateService(AppSettings settings, GameMode game, AttentionService attention)
+    private readonly ToastCenter _toasts;
+
+    public SelfUpdateService(AppSettings settings, GameMode game, AttentionService attention, ToastCenter toasts)
     {
         _settings = settings;
         _game = game;
         _attention = attention;
+        _toasts = toasts;
         _timer.Tick += async (_, _) =>
         {
             _timer.Interval = Every;
@@ -111,7 +114,9 @@ public sealed class SelfUpdateService
             }
             Status = $"Version {pick.Version} is ready to install.";
             PostAttention(pick);
-            if (!manual) Notifier.AppUpdateReady(pick.Version.ToString());
+            if (!manual)
+                _toasts.Post(new(CarsControl.Core.Alerts.ToastKind.AppUpdate, $"C.A.R.S. Control {pick.Version} is ready", "Downloaded and checked. Update from Settings; your data is kept.", "settings", DateTime.Now),
+                    () => Notifier.AppUpdateReady(pick.Version.ToString()));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException or System.Text.Json.JsonException)
         {

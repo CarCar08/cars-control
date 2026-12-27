@@ -139,7 +139,7 @@
                 <!--  Leftovers  -->
                 <TextBlock VerticalAlignment="Center" Text="{Binding LeftoverSummary}" Visibility="{Binding IsLeftovers, Converter={StaticResource BoolToVisibility}}" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Visibility="{Binding IsLeftovers, Converter={StaticResource BoolToVisibility}}">
-                    <ui:Button Margin="0,0,8,0" Command="{Binding SkipLeftoversCommand}" Content="Leave them" ToolTip="Keep the detected leftover files and registry values unchanged." />
+                    <ui:Button Margin="0,0,8,0" Command="{Binding SkipLeftoversCommand}" Content="Leave them" ToolTip="Keep the leftover files and settings entries it found, unchanged." />
                     <ui:Button Appearance="Primary" Command="{Binding QuarantineCommand}" Content="Quarantine selected" ToolTip="Move the selected leftovers into quarantine, where History can restore them." />
                 </StackPanel>
 

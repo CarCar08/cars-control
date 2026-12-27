@@ -87,7 +87,7 @@
                     <TextBlock Style="{StaticResource Subtle}" Text="Alerts go through ntfy, a free app for iPhone and Android. The messages are short and contain no file or app names. It takes about a minute: scan a QR code in Settings." TextWrapping="Wrap" />
                     <ui:Button Margin="0,16,0,0" Appearance="Primary" Command="{Binding SetUpAlertsCommand}" Content="Open phone alerts after Finish" Icon="{ui:SymbolIcon Phone24}" ToolTip="Open Phone alerts settings after the final review. This button does not enable alerts or send a message." />
                     <TextBlock Margin="0,14,0,0" Style="{StaticResource Subtle}" Text="{Binding FollowUpNote}" TextWrapping="Wrap" />
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Subtle}" Text="Or finish now: Settings › Phone alerts is there whenever you want it. Press Ctrl+K anywhere to search for anything in C.A.R.S." TextWrapping="Wrap" />
+                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Subtle}" Text="Or finish now: Settings › Notifications is there whenever you want it. Press Ctrl+K anywhere to search for anything in C.A.R.S." TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Visibility="{Binding Step6, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="{Binding ReviewText}" TextWrapping="Wrap" />
